@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Smart Tax Solution provides practical support for GST, Income Tax and tax compliance in Sri Ganganagar, Rajasthan.">
-  <meta name="theme-color" content="#142b4a">
+  <meta name="theme-color" content="#174b3f">
   <link rel="canonical" href="https://smarttaxsolution.site/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Smart Tax Solution">
@@ -62,10 +62,108 @@
 @media(max-width:560px){.hero{min-height:auto;padding:42px 20px}.hero h1{font-size:39px}.showcase-slideshow{height:245px}.showcase-points{font-size:10px}.service-visuals{padding:48px 18px}}
 .showcase-captions{display:block;min-height:105px}.caption-slide{position:absolute;left:28px;right:20px;bottom:36px;display:grid;gap:7px;opacity:0;animation:captionCycle 18s infinite}.caption-slide span{font-size:10px;letter-spacing:2px;color:#f2c66d;font-weight:800}.caption-slide strong{font-size:clamp(22px,2.4vw,29px);line-height:1.1;color:#fff}.caption-slide small{font-size:13px;color:#e4edf7}.caption-a{animation-delay:0s}.caption-b{animation-delay:4.5s}.caption-c{animation-delay:9s}.caption-d{animation-delay:13.5s}@keyframes captionCycle{0%,3%{opacity:0;transform:translateY(10px)}7%,21%{opacity:1;transform:translateY(0)}25%,100%{opacity:0;transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){.caption-slide{animation:none;opacity:0}.caption-a{opacity:1}}@media(prefers-reduced-motion:reduce){.showcase-frame,.showcase-progress i,.hero-showcase{animation:none}.frame-one{opacity:1}}
 </style></style>  <link rel="manifest" href="/manifest.webmanifest">
-  <meta name="theme-color" content="#0b315e">
+  <meta name="theme-color" content="#174b3f">
 
+
+<style id="smart-tax-home-refresh">
+/* Smart Tax Solution main-home visual identity: emerald, ivory and copper.
+   Scoped to the homepage so GST, Income Tax, Student and Job pages remain unchanged. */
+.home-page{
+ --home-forest:#174b3f;--home-forest-deep:#10382f;--home-green:#26705b;
+ --home-copper:#c48655;--home-gold:#e4bd83;--home-ivory:#f7f5ef;
+ --home-ink:#25372f;--home-muted:#68776e;--home-line:#e6e5dc;
+ background:#fff;color:var(--home-ink)
+}
+.home-page .site-header{border-bottom:1px solid #e9e7df;box-shadow:0 5px 22px rgba(23,75,63,.055)}
+.home-page .site-header nav>a:not(.nav-button){color:#40554b}
+.home-page .site-header nav>a:not(.nav-button):hover{color:var(--home-green)}
+.home-page .nav-button{background:var(--home-forest);border-radius:7px;box-shadow:0 7px 16px rgba(23,75,63,.16)}
+.home-page .app-welcome{background:linear-gradient(115deg,#f0f2e9,#fbf8f1 58%,#e8efe8)}
+.home-page .app-welcome-inner{border-color:#e4e6dc;box-shadow:0 15px 40px rgba(23,75,63,.075)}
+.home-page .app-welcome-brand strong,.home-page .app-welcome-copy h2{color:var(--home-forest-deep)}
+.home-page .app-kicker{color:#a96d42}
+.home-page .app-download-button{background:var(--home-forest);box-shadow:0 8px 18px rgba(23,75,63,.2)}
+.home-page .app-install-button{color:var(--home-forest);border-color:#cbd8cf}
+.home-page .hero{
+ background:radial-gradient(ellipse at 90% 8%,#e8eee5 0,transparent 43%),linear-gradient(115deg,#fbfaf6 0%,#f4f2e9 100%)!important;
+ border-radius:0 0 26px 26px;position:relative
+}
+.home-page .hero:after{border-color:rgba(23,75,63,.10);box-shadow:0 0 0 42px rgba(23,75,63,.025),0 0 0 84px rgba(23,75,63,.018)}
+.home-page .hero .eyebrow{color:#a66f45}
+.home-page .hero h1{color:var(--home-forest-deep)}
+.home-page .hero h1 span{color:var(--home-green)}
+.home-page .hero-copy>p:not(.note){color:#56675d}
+.home-page .hero .note{color:#77847a!important}
+.home-page .hero-actions .primary{background:var(--home-forest);color:#fff;box-shadow:0 10px 22px rgba(23,75,63,.16)}
+.home-page .hero-actions .secondary{background:transparent;border:1px solid #b8c9bd;color:var(--home-forest)}
+.home-page .hero-showcase{border-color:#d9e2d9;box-shadow:0 25px 65px rgba(29,63,49,.18)}
+.home-page .showcase-slideshow{background:var(--home-forest-deep)}
+.home-page .showcase-shade{background:linear-gradient(0deg,rgba(10,39,32,.88),rgba(10,39,32,.04) 78%)}
+.home-page .showcase-caption span,.home-page .caption-slide span{color:#f0c995}
+.home-page .showcase-progress i{background:var(--home-copper)}
+.home-page .showcase-points{color:#40564a}
+.home-page .showcase-points b{color:var(--home-green)}
+.home-page .service-visuals{background:linear-gradient(180deg,#f8f7f1,#eef2eb)}
+.home-page .service-visuals .section-heading .eyebrow{color:#a96d42}
+.home-page .service-visuals .section-heading h2{color:var(--home-forest-deep)}
+.home-page .service-visuals .section-heading p{color:#6b786e}
+.home-page .service-visual{box-shadow:0 12px 30px rgba(23,75,63,.13)}
+.home-page .service-visual:before{background:linear-gradient(0deg,rgba(9,38,31,.92),rgba(9,38,31,.05) 75%),var(--service-image) center/cover}
+.home-page .service-visual .visual-label{color:#efc995}
+.home-page .section-heading .eyebrow,.home-page .eyebrow{color:#a96d42}
+.home-page .section-heading h2,.home-page .contact-section h2{color:var(--home-forest-deep)}
+.home-page .course-card,.home-page .founder-card,.home-page .portal-card,.home-page .step{border-color:var(--home-line);box-shadow:0 10px 28px rgba(37,55,47,.045)}
+.home-page .course-card:hover{box-shadow:0 18px 40px rgba(23,75,63,.10)}
+.home-page .course-symbol{background:#eaf0e9;color:var(--home-forest)}
+.home-page .course-symbol.income{background:#f6ece2;color:#a66d42}
+.home-page .course-tag,.home-page .founder-qualification{color:#a66d42!important}
+.home-page .text-link,.home-page .portal-links a{color:var(--home-forest)}
+.home-page .feature-section{background:#f1f3ec}
+.home-page .step>span{color:#a66d42}
+.home-page .founder-initials{background:#e8efe7;color:var(--home-forest)}
+.home-page .founder-initials.cofounder{background:#f6ece2;color:#a66d42}
+.home-page .portal-icon{background:#e8efe7;color:var(--home-forest)}
+.home-page .portal-icon.income-icon{background:#f6ece2;color:#a66d42}
+.home-page .portal-links a{background:#f5f6f0;border-color:#e5e8df}
+.home-page .portal-links a:hover{background:#e9efe7;border-color:#cbd8cc}
+.home-page .contact-section{
+ background:linear-gradient(118deg,#123d33 0%,#1d5948 58%,#2b6953 100%)!important;
+ border:1px solid rgba(255,255,255,.12);border-radius:18px;
+ box-shadow:0 22px 50px rgba(16,56,47,.16)
+}
+.home-page .contact-section .eyebrow{color:#f0c995}
+.home-page .contact-section h2{color:#fff}
+.home-page .contact-section p{color:#e1ebe3}
+.home-page .contact-details{color:#e1ebe3!important}
+.home-page .contact-details a{color:#fff}
+.home-page .contact-actions .light{background:#f7f4ec;color:#174b3f;border:1px solid rgba(255,255,255,.3);border-radius:7px}
+.home-page .contact-actions .light:hover{background:#e9d5bb}
+.home-page .site-footer{background:#102f29;color:#dce8df}
+.home-page .footer-column h3{color:#e6b77e}
+.home-page .footer-column a,.home-page .footer-column p{color:#dce8df}
+.home-page .footer-column a:hover{color:#f1c995}
+.home-page .footer-column p strong{color:#fff}
+.home-page .footer-social a{border-color:#769487;color:#fff}
+.home-page .footer-bottom{border-top-color:#3b5b50;color:#b5c9bd}
+.home-page .footer-disclaimer{color:#a9c0b3}
+.home-page .app-bottom-nav{border-color:#dfe7df}
+.home-page .app-bottom-nav a span{color:var(--home-forest)}
+.home-page .mobile-profile{color:var(--home-forest)}
+.home-page .mobile-greeting h1,.home-page .mobile-app-brand strong{color:var(--home-forest-deep)}
+.home-page .mobile-feature-card{background:linear-gradient(120deg,#123d33,#28705a);box-shadow:0 12px 25px rgba(20,64,49,.18)}
+.home-page .mobile-feature-tag{color:#f0c995}
+.home-page .mobile-action-icon.icon-blue{background:#e7eee7;color:#174b3f}
+.home-page .mobile-action-icon.icon-teal{background:#e5eee8;color:#26705b}
+@media(max-width:760px){
+ .home-page .hero{border-radius:0 0 18px 18px}
+ .home-page .contact-section{border-radius:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ .home-page .hero-showcase,.home-page .service-visual:before{animation:none;transition:none}
+}
+</style>
 </head>
-<body>
+<body class="home-page">
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="Smart Tax Solution home"><img class="brand-logo" src="assets/smart-tax-solution-logo.svg" alt="Smart Tax Solution — Your Tax Partner for a Brighter Future"></a>
     <nav aria-label="Main navigation">
