@@ -1,5 +1,5 @@
-const CACHE_NAME = "smart-tax-shell-v4";
-const CORE = ["/", "/index.html", "/manifest.webmanifest", "/assets/smart-tax-solution-logo.svg"];
+const CACHE_NAME = "smart-tax-shell-v5";
+const CORE = ["/", "/index.html", "/job-vacancies.html", "/exam-updates.html", "/manifest.webmanifest", "/assets/smart-tax-solution-logo.svg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
 });
