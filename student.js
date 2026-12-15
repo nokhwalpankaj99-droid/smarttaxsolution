@@ -135,6 +135,10 @@ async function downloadDocument(cert,kind){
    doc.setFont('helvetica','normal');doc.setFontSize(7);
    doc.text('Issuer quality management system',272,29,{align:'right'});
    doc.text('GCS/QMS/11666',272,34,{align:'right'});
+   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('MSME / UDYAM REGISTERED',25,24);
+   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('UDYAM-RJ-15-0042566',25,30);
+   doc.setFontSize(7);doc.text('Issuer: Micro Enterprise',25,35);
+
 
    doc.setTextColor(...blue);doc.setFont('times','bold');doc.setFontSize(28);
    doc.text('Certificate of Completion',148.5,59,{align:'center'});
