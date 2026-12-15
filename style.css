@@ -238,3 +238,12 @@ body{background:#fff;color:#172b45}
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding:55px 24px;gap:30px}.hero-showcase{justify-self:stretch;max-width:none}.app-welcome-inner{grid-template-columns:1fr 1.5fr}}
 @media(max-width:620px){body{background:#f4f7fb}.site-header{padding:9px 15px}.mobile-app-home{padding-top:17px}.mobile-greeting h1{font-size:28px;line-height:1.14}.mobile-feature-card{background:linear-gradient(120deg,#102b4b,#17647a);border-radius:15px}.mobile-action-grid>a{border-radius:13px;box-shadow:0 4px 15px rgba(20,43,74,.045)}.mobile-help-card{border-radius:13px}.app-bottom-nav{border-radius:15px}}
 @media(prefers-reduced-motion:reduce){.service-visual:before,.service-visual,.button{transition:none!important}}
+
+/* Inclusive navigation and motion preferences: 15 December 2026. */
+.sts-skip-link{position:absolute;left:12px;top:-100px;z-index:10000;padding:12px 18px;border-radius:8px;background:#fff;color:#102b49;font-weight:700;box-shadow:0 5px 20px rgba(0,0,0,.25)}
+.sts-skip-link:focus{top:12px}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #d59c39;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
