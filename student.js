@@ -130,6 +130,12 @@ async function downloadDocument(cert,kind){
    if(logoData)doc.addImage(logoData,'PNG',113.5,18,70,15,'STSLOGO','FAST');
    doc.setTextColor(...accent);doc.setFont('helvetica','bold');doc.setFontSize(9);
    doc.text('SMART TAX SOLUTION  |  PROFESSIONAL LEARNING',148.5,43,{align:'center'});
+   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...blue);
+   doc.text('ISO 9001:2015',272,24,{align:'right'});
+   doc.setFont('helvetica','normal');doc.setFontSize(7);
+   doc.text('Issuer quality management system',272,29,{align:'right'});
+   doc.text('GCS/QMS/11666',272,34,{align:'right'});
+
    doc.setTextColor(...blue);doc.setFont('times','bold');doc.setFontSize(28);
    doc.text('Certificate of Completion',148.5,59,{align:'center'});
    doc.setDrawColor(...accent);doc.line(105,64,192,64);
