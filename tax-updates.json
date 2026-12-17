@@ -1,0 +1,37 @@
+{
+  "checkedDate": "2026-12-17",
+  "items": [
+    {
+      "category": "GST",
+      "date": "2026-11-25",
+      "title": "Central Tax Notification 08/2026",
+      "summary": "CBIC lists an amendment to the CGST Rules, 2017. Review the actual notification and its applicability before acting.",
+      "source": "CBIC Tax Information Portal",
+      "url": "https://taxinformation.cbic.gov.in/"
+    },
+    {
+      "category": "GST",
+      "date": "2026-11-25",
+      "title": "Corrigendum to Central Tax Notification 05/2026",
+      "summary": "CBIC lists a correction relating to the CGST Amendment Rules, 2026. Consult the original notification and correction together.",
+      "source": "CBIC Tax Information Portal",
+      "url": "https://taxinformation.cbic.gov.in/"
+    },
+    {
+      "category": "Income Tax",
+      "date": "2026-10-30",
+      "title": "CBDT Notification 139/2026 — Income-tax Rules amendment",
+      "summary": "The e-Filing portal lists changes concerning notification of mergers by certain non-profit organisations. Check the official notification for affected entities and the prescribed form.",
+      "source": "Income Tax e-Filing Portal",
+      "url": "https://www.incometax.gov.in/iec/foportal/"
+    },
+    {
+      "category": "Income Tax",
+      "date": "2026-10-12",
+      "title": "CBDT Notification 133/2026",
+      "summary": "The department lists changes concerning the administrative jurisdiction of appellate commissioners. Read the notice for the exact scope.",
+      "source": "Income Tax Department news",
+      "url": "https://www.incometax.gov.in/iec/foportal/latest-news?link=2&mobile-app=1&page=%2C1"
+    }
+  ]
+}
