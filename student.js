@@ -30,12 +30,17 @@ async function loadDashboard(user){
  $('averageScore').textContent=attempts.length?Math.round(attempts.reduce((n,x)=>n+Number(x.percentage||0),0)/attempts.length)+'%':'—';
  $('attemptsTable').innerHTML=a.error?'<p>Results could not be loaded. Please check database policies.</p>':attempts.length?'<table><thead><tr><th>Course</th><th>Questions</th><th>Score</th><th>Result</th><th>Date</th></tr></thead><tbody>'+attempts.map(x=>'<tr><td>'+esc(x.courses?.title||x.courses?.slug||'Course')+'</td><td>'+esc(x.question_count)+'</td><td>'+esc(x.percentage)+'%</td><td><span class="pill" style="'+(x.passed?'':'background:#fff0ee;color:#a33')+'">'+(x.passed?'PASS':'NOT PASSED')+'</span></td><td>'+esc(new Date(x.submitted_at).toLocaleDateString())+'</td></tr>').join('')+'</tbody></table>':'<p>No exam attempts found yet. Choose a course on Overview to begin.</p>';
  $('certificatesList').innerHTML=c.error?'<p>Certificates could not be loaded. Please check database policies.</p>':certificates.filter(x=>!x.revoked_at).length?certificates.filter(x=>!x.revoked_at).map((x,i)=>'<article class="tile" style="margin:12px 0"><div class="row"><div><h3>'+esc(x.exam_attempts?.courses?.title||'Course Certificate')+'</h3><p class="muted">Certificate No: '+esc(x.certificate_number)+'</p><small>Issued '+esc(new Date(x.issued_at).toLocaleDateString())+' · Score '+esc(x.exam_attempts?.percentage??'—')+'%</small></div><div class="actions"><a class="btn" href="verify-certificate.html?number='+encodeURIComponent(x.certificate_number)+'" target="_blank" rel="noopener">View / Verify</a><button class="btn" type="button" data-pdf="certificate" data-cert-index="'+i+'">Download Certificate PDF</button><button class="btn secondary" type="button" data-pdf="marksheet" data-cert-index="'+i+'">Download Marksheet PDF</button></div></div></article>').join(''):'<p>No certificates have been issued to your account yet.</p>';
- $('certificatesList').querySelectorAll('[data-pdf]').forEach(b=>b.addEventListener('click',()=>downloadDocument(certificates.filter(x=>!x.revoked_at)[Number(b.dataset.certIndex)],b.dataset.pdf)))
+ $('certificatesList').querySelectorAll('[data-pdf]').forEach(b=>b.addEventListener('click',async()=>{
+   b.disabled=true;const out=$('certificateLookupStatus');out.textContent='Preparing PDF…';
+   try{await downloadDocument(certificates.filter(x=>!x.revoked_at)[Number(b.dataset.certIndex)],b.dataset.pdf);out.textContent='PDF download started.';}
+   catch(e){console.error('PDF download failed',e);out.textContent=e.message||'Unable to download PDF. Please retry.';}
+   finally{b.disabled=false;}
+ }))
  const requested=new URLSearchParams(location.search).get('certificate');
  if(requested){$('certificateLookup').value=requested.slice(0,80);view('certificates');}
  if(a.error||c.error) console.warn('Student records could not be fully loaded',a.error||c.error);
 }
-$('certificateLookupForm').addEventListener('submit',async e=>{e.preventDefault();const out=$('certificateLookupStatus'),button=$('certificateLookupButton');if(!currentUser)return;button.disabled=true;out.textContent='Checking certificate…';try{const number=$('certificateLookup').value.trim();const {data,error}=await db.from('certificates').select('id,certificate_number,issued_at,revoked_at,attempt_id,exam_attempts(question_count,score,percentage,passed,courses(title,slug))').eq('student_id',currentUser.id).eq('certificate_number',number).maybeSingle();if(error)throw error;if(!data||data.revoked_at||!data.exam_attempts?.passed){out.textContent='No valid certificate with this number belongs to your account.';return;}await downloadDocument(data,'certificate');out.textContent='Certificate download requested.';}catch(e){out.textContent='Unable to download. Please try again or contact support.';}finally{button.disabled=false;}});
+$('certificateLookupForm').addEventListener('submit',async e=>{e.preventDefault();const out=$('certificateLookupStatus'),button=$('certificateLookupButton');if(!currentUser)return;button.disabled=true;out.textContent='Checking certificate…';try{const number=$('certificateLookup').value.trim();if(!number){out.textContent='Please enter a certificate number.';return;}const {data,error}=await db.from('certificates').select('id,certificate_number,issued_at,revoked_at,attempt_id,exam_attempts(question_count,score,percentage,passed,courses(title,slug))').eq('student_id',currentUser.id).eq('certificate_number',number).maybeSingle();if(error)throw error;if(!data||data.revoked_at||!data.exam_attempts?.passed){out.textContent='No valid certificate with this number belongs to your account.';return;}await downloadDocument(data,'certificate');out.textContent='Certificate PDF download started.';}catch(e){console.error('Certificate download failed',e);out.textContent=e.message||'Unable to download. Please try again or contact support.';}finally{button.disabled=false;}});
 $('loginBtn').addEventListener('click',async()=>{const email=$('auth-email').value.trim(),password=$('auth-password').value;if(!email||!password){status('Enter your registered email and password.');return;}const b=$('loginBtn');b.disabled=true;status('Signing in…');try{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;await loadDashboard(r.data.user);}catch(e){status(e.message||'Login failed. Check your details and try again.');}finally{b.disabled=false;}});
 $('registerBtn').addEventListener('click',async()=>{const name=$('auth-name').value.trim(),father=$('auth-father').value.trim(),mother=$('auth-mother').value.trim(),address=$('auth-address').value.trim(),phone=$('auth-phone').value.trim(),email=$('reg-email').value.trim(),password=$('reg-password').value;if(!name||!father||!mother||!address||!phone||!email||password.length<8){status('Complete all personal details and use a password of at least 8 characters.');return;}const b=$('registerBtn');b.disabled=true;status('Creating account…');try{const r=await db.auth.signUp({email,password,options:{data:{full_name:name,phone,father_name:father,mother_name:mother,address}}});if(r.error)throw r.error;if(r.data.session){await loadDashboard(r.data.user);}else{showAuth('login');$('auth-email').value=email;status('Registration received. Check your email to confirm the account, then log in.');}}catch(e){status(e.message||'Registration failed.');}finally{b.disabled=false;}});
 $('showRegister').addEventListener('click',()=>showAuth('register'));$('showLogin').addEventListener('click',()=>showAuth('login'));$('forgotPassword').addEventListener('click',e=>{e.preventDefault();showAuth('reset');});$('resetBack').addEventListener('click',()=>{passwordRecoveryActive=false;$('resetRequestFields').classList.remove('hide');$('newPasswordFields').classList.add('hide');showAuth('login');});
@@ -45,79 +50,49 @@ $('saveNewPassword').addEventListener('click',async()=>{const password=$('new-pa
 function showPasswordUpdate(){showAuth('reset');$('resetRequestFields').classList.add('hide');$('newPasswordFields').classList.remove('hide');status('Recovery link verified. Enter and confirm your new password below.');}
 $('forgotUsername').addEventListener('click',e=>{e.preventDefault();status('Your username is your registered email address. If you cannot remember it, contact support using the account recovery link below. For privacy, the portal cannot display account emails here.');});
 
-async function makeQRDataURL(text){
- // First try a local QR library if one is available.
- if(window.QRCode&&typeof window.QRCode.toDataURL==='function'){
-   return await window.QRCode.toDataURL(text,{width:360,margin:2,errorCorrectionLevel:'H',color:{dark:'#000000',light:'#ffffff'}});
- }
- if(typeof window.QRCode==='function'){
-   const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;width:180px;height:180px;background:#fff';
-   document.body.appendChild(host);
-   try{
-     new window.QRCode(host,{text,width:180,height:180,colorDark:'#000000',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel?.H||2});
-     for(let i=0;i<30;i++){
-       const canvas=host.querySelector('canvas');if(canvas)return canvas.toDataURL('image/png');
-       const img=host.querySelector('img');if(img?.complete&&img.naturalWidth)return await imageToPng(img);
-       await new Promise(r=>setTimeout(r,100));
-     }
-   }finally{host.remove();}
- }
- // Independent hosted QR generation fallback; embed the resulting pixels in the PDF.
- const endpoint='https://quickchart.io/qr?size=360&margin=2&ecLevel=H&format=png&text='+encodeURIComponent(text);
- const img=new Image();img.crossOrigin='anonymous';
- await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('QR service could not be reached. Check internet access and retry.'));img.src=endpoint;});
- return await imageToPng(img);
+async function loadImage(src,timeout=8000){
+ const img=new Image();
+ await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>{img.onload=img.onerror=null;reject(new Error('Image request timed out'));},timeout);
+   img.onload=()=>{clearTimeout(timer);resolve();};
+   img.onerror=()=>{clearTimeout(timer);reject(new Error('Image could not be loaded'));};
+   img.src=src;
+ });
+ return img;
 }
-async function imageToPng(img){
- const canvas=document.createElement('canvas');canvas.width=img.naturalWidth||360;canvas.height=img.naturalHeight||360;
- const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
- try{return canvas.toDataURL('image/png');}catch(e){throw new Error('Browser blocked QR image access. Please try Chrome with internet enabled.');}
+function imageToPng(img,width=img.naturalWidth){
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=Math.round(width*img.naturalHeight/img.naturalWidth);
+ const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ return {data:canvas.toDataURL('image/png'),width:canvas.width,height:canvas.height};
+}
+async function makeQRDataURL(text){
+ if(typeof window.stsQrDataUrl!=='function')throw new Error('Offline QR encoder did not load. Please refresh.');
+ return imageToPng(await loadImage(window.stsQrDataUrl(text)),840).data;
+}
+async function optionalPdfAsset(path,width=700){
+ try{return imageToPng(await loadImage(new URL(path,document.baseURI).href),width);}
+ catch(err){console.warn('Optional PDF asset unavailable:',path);return null;}
+}
+function placeAsset(doc,asset,x,y,w,h,alias){
+ if(!asset)return false;
+ const scale=Math.min(w/asset.width,h/asset.height),aw=asset.width*scale,ah=asset.height*scale;
+ doc.addImage(asset.data,'PNG',x+(w-aw)/2,y+(h-ah)/2,aw,ah,alias,'FAST');return true;
 }
 async function downloadDocument(cert,kind){
- const a=cert.exam_attempts||{},course=a.courses?.title||'Training Course',pct=Number(a.percentage||0),passed=!!a.passed;
- if(cert.revoked_at){alert('This certificate is revoked and cannot be downloaded as valid.');return;}
- if(!window.jspdf?.jsPDF){alert('PDF library did not load. Please refresh and try again.');return;}
+ if(!currentUser||!cert||cert.revoked_at||!cert.exam_attempts?.passed)throw new Error('No valid certificate is available for this account.');
+ const a=cert.exam_attempts,course=a.courses?.title||'Training Course',pct=Number(a.percentage||0),passed=!!a.passed;
+ if(!window.jspdf?.jsPDF)throw new Error('PDF library did not load. Please refresh and try again.');
  const isCert=kind==='certificate';
  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:isCert?'landscape':'portrait',unit:'mm',format:'a4'}),w=isCert?297:210,h=isCert?210:297;
- const qrUrl=location.origin+'/verify-certificate.html?number='+encodeURIComponent(cert.certificate_number);
- let logoData=null;
- try{
-   const response=await fetch(new URL('assets/smart-tax-solution-logo.svg',document.baseURI).href,{cache:'no-cache'});
-   if(!response.ok)throw new Error('Logo request failed');
-   const svg=await response.text(),blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),blobUrl=URL.createObjectURL(blob);
-   try{
-     const img=new Image();
-     await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=blobUrl;});
-     const ratio=img.naturalWidth/img.naturalHeight||5.25,canvas=document.createElement('canvas');
-     canvas.width=1200;canvas.height=Math.round(1200/ratio);
-     const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-     logoData=canvas.toDataURL('image/png');
-   }finally{URL.revokeObjectURL(blobUrl);}
- }catch(err){console.warn('PDF logo could not be loaded',err);}
- let stampData=null;
- try{
-   // Load the exact original stamp image supplied by the user.
-   const img=new Image();
-   img.src=new URL('assets/stamp-exact.png',document.baseURI).href+'?v=20261031';
-   await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Original stamp image is missing from assets/stamp-exact.png'));});
-   const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
-   const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
-   stampData=canvas.toDataURL('image/png');
- }catch(err){
-   console.warn('Original stamp PNG is not yet published; using the existing site stamp temporarily.',err);
-   try{
-     const response=await fetch(new URL('assets/smart-tax-stamp.svg',document.baseURI).href,{cache:'no-cache'});
-     if(!response.ok)throw new Error('Fallback stamp request failed');
-     const svg=await response.text(),blob=new Blob([svg],{type:'image/svg+xml;charset=utf-8'}),blobUrl=URL.createObjectURL(blob);
-     try{
-       const fallbackImg=new Image();
-       await new Promise((resolve,reject)=>{fallbackImg.onload=resolve;fallbackImg.onerror=reject;fallbackImg.src=blobUrl;});
-       const canvas=document.createElement('canvas');canvas.width=600;canvas.height=600;
-       const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,600,600);ctx.drawImage(fallbackImg,0,0,600,600);
-       stampData=canvas.toDataURL('image/png');
-     }finally{URL.revokeObjectURL(blobUrl);}
-   }catch(fallbackErr){console.warn('Fallback stamp could not be loaded',fallbackErr);}
- }
+ const qrUrl='https://smarttaxsolution.site/verify-certificate.html?number='+encodeURIComponent(cert.certificate_number);
+ const [logo,stamp,msmeMark,isoMark,qr]=await Promise.all([
+   optionalPdfAsset('assets/smart-tax-solution-logo.svg',1200),
+   optionalPdfAsset('assets/stamp-exact.png').then(asset=>asset||optionalPdfAsset('assets/smart-tax-stamp.svg')),
+   isCert&&window.STS_CERTIFICATE_ISSUER_MARKS?.msme?optionalPdfAsset(window.STS_CERTIFICATE_ISSUER_MARKS.msme):null,
+   isCert&&window.STS_CERTIFICATE_ISSUER_MARKS?.iso?optionalPdfAsset(window.STS_CERTIFICATE_ISSUER_MARKS.iso):null,
+   makeQRDataURL(qrUrl)
+ ]);
+ const logoData=logo?.data,stampData=stamp?.data;
  const navy=[20,43,74],gold=[190,145,54],muted=[95,108,124];
  doc.setFillColor(255,255,255);doc.rect(0,0,w,h,'F');
  doc.setDrawColor(...navy);doc.setLineWidth(1.1);doc.rect(7,7,w-14,h-14);
@@ -130,17 +105,17 @@ async function downloadDocument(cert,kind){
    doc.setDrawColor(...blue);doc.setLineWidth(.8);doc.rect(6,6,w-12,h-12);
    doc.setDrawColor(...accent);doc.setLineWidth(.35);doc.rect(9,9,w-18,h-18);
    doc.setFillColor(...blue);doc.rect(10,10,277,3,'F');
-   if(logoData)doc.addImage(logoData,'PNG',113.5,18,70,15,'STSLOGO','FAST');
+   if(logoData)placeAsset(doc,logo,113.5,18,70,15,'STSLOGO');
    doc.setTextColor(...accent);doc.setFont('helvetica','bold');doc.setFontSize(9);
    doc.text('SMART TAX SOLUTION  |  PROFESSIONAL LEARNING',148.5,43,{align:'center'});
    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...blue);
-   doc.text('ISO 9001:2015',272,24,{align:'right'});
+   const isoShown=placeAsset(doc,isoMark,240,15,32,16,'ISOCERTIFIER');
+   const msmeShown=placeAsset(doc,msmeMark,25,15,35,16,'MSME');
+   doc.text('ISO 9001:2015 (Issuer)',272,isoShown?35:24,{align:'right'});
    doc.setFont('helvetica','normal');doc.setFontSize(7);
-   doc.text('Issuer quality management system',272,29,{align:'right'});
-   doc.text('GCS/QMS/11666',272,34,{align:'right'});
-   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('MSME / UDYAM REGISTERED',25,24);
-   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('UDYAM-RJ-15-0042566',25,30);
-   doc.setFontSize(7);doc.text('Issuer: Micro Enterprise',25,35);
+   doc.text('GCS/QMS/11666',272,isoShown?39:30,{align:'right'});
+   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('MSME / UDYAM REGISTERED',25,msmeShown?35:24);
+   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('UDYAM-RJ-15-0042566',25,msmeShown?39:30);
 
 
    doc.setTextColor(...blue);doc.setFont('times','bold');doc.setFontSize(28);
@@ -170,7 +145,6 @@ async function downloadDocument(cert,kind){
    doc.setFont('helvetica','bold');doc.setFontSize(10);
    doc.text(new Date(cert.issued_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),22,180);
    try{
-     const qr=await makeQRDataURL(qrUrl);
      if(!qr||!qr.startsWith('data:image/png;base64,'))throw new Error('QR image generation failed');
      doc.addImage(qr,'PNG',134.5,150,28,28,'CERTQR','FAST');
      doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('Scan to verify',148.5,183,{align:'center'});
@@ -178,7 +152,8 @@ async function downloadDocument(cert,kind){
    if(stampData)doc.addImage(stampData,'PNG',232,149,34,34,'STSSTAMP','FAST');
    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('Authorized Signatory',249,187,{align:'center'});
    doc.setDrawColor(...accent);doc.line(20,191,277,191);
-   doc.setFontSize(8);doc.text('Issued by Smart Tax Solution | smarttaxsolution.site',148.5,197,{align:'center'});
+   doc.setFontSize(8);doc.text('Issued by Smart Tax Solution | smarttaxsolution.site',148.5,196,{align:'center'});
+   doc.setFontSize(6.5);doc.text('Private training certificate; issuer registrations do not confer government accreditation on this course.',148.5,200,{align:'center'});
 
  }else{
    // Subtle horizontal Smart Tax watermark rows, matching the supplied reference image.
@@ -213,14 +188,13 @@ async function downloadDocument(cert,kind){
    if(stampData){doc.addImage(stampData,'PNG',20,222,42,42,'STSMARKSTAMP','FAST');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...navy);doc.text('Authorized Signatory',41,267,{align:'center'});}
    doc.text('Overall Result: '+(passed?'PASS':'NOT PASSED'),105,y);
    try{
-     const qr=await makeQRDataURL(qrUrl);
      if(!qr||!qr.startsWith('data:image/png;base64,'))throw new Error('QR image generation failed');
      doc.addImage(qr,'PNG',w-45,h-53,30,30,'MARKQR','FAST');doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('SCAN TO VERIFY',w-30,h-20,{align:'center'});
    }catch(e){console.error('Marksheet QR generation failed:',e);alert('QR Code generate nahi hua: '+(e.message||e));}
    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);doc.text('Private training record · Verify certificate status using the QR code',w/2,h-15,{align:'center'});
    doc.setTextColor(...navy);
  }
- doc.save((isCert?'Certificate_':'Marksheet_')+cert.certificate_number+'.pdf');
+ await doc.save((isCert?'Certificate_':'Marksheet_')+String(cert.certificate_number).replace(/[^a-zA-Z0-9_-]/g,'_')+'.pdf',{returnPromise:true});
 }
 
 $('logoutBtn').addEventListener('click',finishPortalLogout);

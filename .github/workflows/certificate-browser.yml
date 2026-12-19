@@ -1,0 +1,44 @@
+name: Certificate browser tests
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'student.html'
+      - 'student.js'
+      - 'verify-certificate*'
+      - 'assets/**'
+      - 'tests/certificate_browser_test.py'
+      - '.github/workflows/certificate-browser.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: |
+          pip install playwright==1.51.0 PyMuPDF==1.25.5
+          python -m playwright install --with-deps chromium
+      - name: Test certificate download and verification (synthetic data only)
+        run: |
+          node --check student.js
+          node --check verify-certificate.js
+          node --check assets/sts-offline-qr.js
+          python tests/certificate_browser_test.py
+      - name: Store browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: certificate-browser-evidence
+          path: |
+            browser-test-results/test-certificate.pdf
+            browser-test-results/certificate-render.png
+          if-no-files-found: warn
