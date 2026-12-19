@@ -1,9 +1,8 @@
-# Certificate issuer assets
+# Certificate issuer marks
 
-Optional files loaded by student.js, with registration text fallback:
-- assets/msme-authorized.png: original MSME mark authorized for this use.
-- assets/iso-certifier-authorized.png: authorized certification-body mark, not a recreated ISO trademark.
+Student certificates are private training certificates.
 
-Only publish supplied marks when authorization permits their use on these private training certificates. A missing image leaves the issuer's existing registration text visible. No database records are changed.
-
-After reviewing the authorization, add this configuration before student.js in student.html: `window.STS_CERTIFICATE_ISSUER_MARKS = { msme: 'assets/msme-authorized.png', iso: 'assets/iso-certifier-authorized.png' };` Include only approved files. No marks are enabled by default.
+- The gold QMS badge at assets/issuer-qms-golden-badge.webp is the exact generic artwork supplied by the site owner. It is not the official ISO trademark or a certification-body mark. It is displayed alongside the issuer's existing QMS number, not as course accreditation.
+- The original Government of India Ministry of MSME logo is not included. The Ministry's office memorandum of 29 April 2025 restricts use of its mark on certificates and websites. Display the issuer's existing Udyam registration number as text instead.
+- Only an approved alternative, non-government issuer mark may be supplied through the optional `window.STS_CERTIFICATE_ISSUER_MARKS.msme` configuration. The existing registration text remains visible if an image is missing.
+- No student database records have been changed.

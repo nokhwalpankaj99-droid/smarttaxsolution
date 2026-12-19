@@ -40,10 +40,10 @@ with sync_playwright() as p:
  assert download.suggested_filename=='Certificate_STS-TEST-BROWSER-20261219.pdf',download.suggested_filename
  doc=fitz.open(target);txt=doc[0].get_text()
  for expected in ('Browser Test Fixture','STS-TEST-BROWSER-20261219','90.00%','Private training certificate'):assert expected in txt, expected
- assert len(doc[0].get_images())>=3, len(doc[0].get_images())
+ assert len(doc[0].get_images())>=4, len(doc[0].get_images())
  assert doc[0].rect.width>doc[0].rect.height
  doc[0].get_pixmap(matrix=fitz.Matrix(1.25,1.25)).save(output/'certificate-render.png')
- print('PASS: actual PDF browser download, expected filename, one-page landscape, correct student/number/score/disclaimer, embedded QR and issuer images')
+ print('PASS: actual PDF browser download, expected filename, one-page landscape, correct student/number/score/disclaimer, embedded QR, gold QMS badge, brand and stamp images')
  for value in ('UNKNOWN','REVOKED','FAILED'):
   page.locator('#certificateLookup').fill(value);page.locator('#certificateLookupButton').click()
   expect(page.locator('#certificateLookupStatus')).to_have_text('No valid certificate with this number belongs to your account.')

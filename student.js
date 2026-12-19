@@ -109,11 +109,11 @@ async function downloadDocument(cert,kind){
    doc.setTextColor(...accent);doc.setFont('helvetica','bold');doc.setFontSize(9);
    doc.text('SMART TAX SOLUTION  |  PROFESSIONAL LEARNING',148.5,43,{align:'center'});
    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...blue);
-   const isoShown=placeAsset(doc,isoMark,240,15,32,16,'ISOCERTIFIER');
+   const isoShown=placeAsset(doc,isoMark,240,14,32,20,'ISSUERQMS');
    const msmeShown=placeAsset(doc,msmeMark,25,15,35,16,'MSME');
-   doc.text('ISO 9001:2015 (Issuer)',272,isoShown?35:24,{align:'right'});
+   doc.text('ISO 9001:2015 (Issuer)',272,isoShown?38:24,{align:'right'});
    doc.setFont('helvetica','normal');doc.setFontSize(7);
-   doc.text('GCS/QMS/11666',272,isoShown?39:30,{align:'right'});
+   doc.text('GCS/QMS/11666',272,isoShown?42:30,{align:'right'});
    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('MSME / UDYAM REGISTERED',25,msmeShown?35:24);
    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('UDYAM-RJ-15-0042566',25,msmeShown?39:30);
 
