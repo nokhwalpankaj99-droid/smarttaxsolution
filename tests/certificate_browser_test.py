@@ -39,11 +39,17 @@ with sync_playwright() as p:
  target=output/'test-certificate.pdf';download.save_as(target)
  assert download.suggested_filename=='Certificate_STS-TEST-BROWSER-20261219.pdf',download.suggested_filename
  doc=fitz.open(target);txt=doc[0].get_text()
- for expected in ('Browser Test Fixture','STS-TEST-BROWSER-20261219','90.00%','Private training certificate'):assert expected in txt, expected
- assert len(doc[0].get_images())>=4, len(doc[0].get_images())
+ for expected in ('Browser Test Fixture','STS-TEST-BROWSER-20261219','90.00%','45 / 50','PASSED','Certificate of Completion','UDYAM-RJ-15-0042566','Private training certificate'):assert expected in txt, expected
+ assert len(doc)==1, len(doc)
+ # New certificate deliberately uses only issuer brand, verification QR and authorized stamp.
+ images=doc[0].get_images(); assert len(images)==3, len(images)
+ rects=[rect for im in images for rect in doc[0].get_image_rects(im[0])]
+ assert any(r.y0<100 and r.width>r.height for r in rects), 'Issuer logo missing'
+ assert any(abs((r.x0+r.x1)/2-doc[0].rect.width/2)<10 and r.y0>400 and abs(r.width-r.height)<5 for r in rects), 'QR missing or misplaced'
+ assert any(r.x0>600 and r.y0>400 for r in rects), 'Authorized stamp missing'
  assert doc[0].rect.width>doc[0].rect.height
  doc[0].get_pixmap(matrix=fitz.Matrix(1.25,1.25)).save(output/'certificate-render.png')
- print('PASS: actual PDF browser download, expected filename, one-page landscape, correct student/number/score/disclaimer, embedded QR, gold QMS badge, brand and stamp images')
+ print('PASS: actual PDF browser download, expected filename, one-page landscape, correct student/number/score/disclaimer, embedded QR, issuer brand and stamp images, registration and actual marks')
  for value in ('UNKNOWN','REVOKED','FAILED'):
   page.locator('#certificateLookup').fill(value);page.locator('#certificateLookupButton').click()
   expect(page.locator('#certificateLookupStatus')).to_have_text('No valid certificate with this number belongs to your account.')
