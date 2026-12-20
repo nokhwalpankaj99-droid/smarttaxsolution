@@ -85,11 +85,9 @@ async function downloadDocument(cert,kind){
  const isCert=kind==='certificate';
  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:isCert?'landscape':'portrait',unit:'mm',format:'a4'}),w=isCert?297:210,h=isCert?210:297;
  const qrUrl='https://smarttaxsolution.site/verify-certificate.html?number='+encodeURIComponent(cert.certificate_number);
- const [logo,stamp,msmeMark,isoMark,qr]=await Promise.all([
+ const [logo,stamp,qr]=await Promise.all([
    optionalPdfAsset('assets/smart-tax-solution-logo.svg',1200),
    optionalPdfAsset('assets/stamp-exact.png').then(asset=>asset||optionalPdfAsset('assets/smart-tax-stamp.svg')),
-   isCert&&window.STS_CERTIFICATE_ISSUER_MARKS?.msme?optionalPdfAsset(window.STS_CERTIFICATE_ISSUER_MARKS.msme):null,
-   isCert&&window.STS_CERTIFICATE_ISSUER_MARKS?.iso?optionalPdfAsset(window.STS_CERTIFICATE_ISSUER_MARKS.iso):null,
    makeQRDataURL(qrUrl)
  ]);
  const logoData=logo?.data,stampData=stamp?.data;
@@ -100,60 +98,68 @@ async function downloadDocument(cert,kind){
  if(logoData){doc.addImage(logoData,'PNG',w/2-25,14,50,9.5,'STSLOGO','FAST');}
  doc.setTextColor(...navy);doc.setFont('helvetica','bold');
  if(isCert){
-   const blue=[20,43,74], accent=[174,137,66], ink=[42,53,67];
-   doc.setFillColor(255,255,255);doc.rect(0,0,w,h,'F');
-   doc.setDrawColor(...blue);doc.setLineWidth(.8);doc.rect(6,6,w-12,h-12);
-   doc.setDrawColor(...accent);doc.setLineWidth(.35);doc.rect(9,9,w-18,h-18);
-   doc.setFillColor(...blue);doc.rect(10,10,277,3,'F');
-   if(logoData)placeAsset(doc,logo,113.5,18,70,15,'STSLOGO');
-   doc.setTextColor(...accent);doc.setFont('helvetica','bold');doc.setFontSize(9);
-   doc.text('SMART TAX SOLUTION  |  PROFESSIONAL LEARNING',148.5,43,{align:'center'});
-   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...blue);
-   const isoShown=placeAsset(doc,isoMark,240,14,32,20,'ISSUERQMS');
-   const msmeShown=placeAsset(doc,msmeMark,25,15,35,16,'MSME');
-   doc.text('ISO 9001:2015 (Issuer)',272,isoShown?38:24,{align:'right'});
-   doc.setFont('helvetica','normal');doc.setFontSize(7);
-   doc.text('GCS/QMS/11666',272,isoShown?42:30,{align:'right'});
-   doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('MSME / UDYAM REGISTERED',25,msmeShown?35:24);
-   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('UDYAM-RJ-15-0042566',25,msmeShown?39:30);
-
-
-   doc.setTextColor(...blue);doc.setFont('times','bold');doc.setFontSize(28);
-   doc.text('Certificate of Completion',148.5,59,{align:'center'});
-   doc.setDrawColor(...accent);doc.line(105,64,192,64);
-   doc.setFont('times','italic');doc.setFontSize(13);doc.setTextColor(...ink);
-   doc.text('This is to certify that',148.5,76,{align:'center'});
-   function fitText(value,y,maxSize,width,font,style){
-     doc.setFont(font,style);let size=maxSize;doc.setFontSize(size);
-     while(doc.getTextWidth(String(value))>width&&size>10){doc.setFontSize(--size);}
-     doc.text(String(value),148.5,y,{align:'center',maxWidth:width});
+   // Landscape, print-ready award. Use only the issuer's own branding.
+   const blue=[15,40,67],gold=[180,139,60],ink=[38,53,70],soft=[104,117,130],cream=[252,250,244],white=[255,255,255];
+   const center=148.5;
+   doc.setFillColor(...cream);doc.rect(0,0,w,h,'F');
+   doc.setFillColor(...white);doc.roundedRect(9,9,279,192,2,2,'F');
+   doc.setDrawColor(...blue);doc.setLineWidth(.7);doc.rect(5.5,5.5,286,199);
+   doc.setDrawColor(...gold);doc.setLineWidth(.35);doc.rect(8,8,281,194);
+   // Original, restrained navy-and-gold geometric frame.
+   for(const [x,y,sx,sy] of [[9,9,1,1],[288,9,-1,1],[9,201,1,-1],[288,201,-1,-1]]){
+     doc.setFillColor(...blue);doc.triangle(x,y,x+sx*32,y,x,y+sy*32,'F');
+     doc.setFillColor(...gold);doc.triangle(x+sx*5,y,x+sx*36,y,x+sx*5,y+sy*5,'F');
+     doc.setDrawColor(...gold);doc.setLineWidth(.7);doc.line(x+sx*2,y+sy*35,x+sx*2,y+sy*45);doc.line(x+sx*35,y+sy*2,x+sx*45,y+sy*2);
    }
-   doc.setTextColor(...blue);fitText(profile?.full_name||'Student Name',91,30,248,'times','bold');
+   if(logoData)placeAsset(doc,logo,center-39,15,78,15,'STSLOGO');else{doc.setFont('helvetica','bold');doc.setFontSize(20);doc.setTextColor(...blue);doc.text('SMART TAX SOLUTION',center,25,{align:'center'});}
+   doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(...soft);
+   doc.text('Sri Ganganagar, Rajasthan  |  smarttaxsolution.site',center,34,{align:'center'});
+   doc.setDrawColor(...gold);doc.setLineWidth(.45);doc.line(47,39,250,39);
+   doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...gold);
+   doc.text('PROFESSIONAL TRAINING CREDENTIAL',center,46,{align:'center'});
+   doc.setFont('times','bold');doc.setFontSize(30);doc.setTextColor(...blue);
+   doc.text('Certificate of Completion',center,59,{align:'center'});
    doc.setFont('times','italic');doc.setFontSize(13);doc.setTextColor(...ink);
-   doc.text('has successfully completed the course',148.5,105,{align:'center'});
-   doc.setTextColor(...blue);fitText(course,119,24,248,'times','bold');
-   doc.setFont('helvetica','normal');doc.setFontSize(11);doc.setTextColor(...ink);
-   doc.text('Conducted by Smart Tax Solution',148.5,130,{align:'center'});
-   doc.setFont('helvetica','bold');doc.setFontSize(12);
-   doc.text('Final examination score: '+pct.toFixed(2)+'%',148.5,139,{align:'center'});
-   doc.setDrawColor(...accent);doc.line(20,146,277,146);
-   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...ink);
-   doc.text('CERTIFICATE NUMBER',22,156);
-   doc.setFont('helvetica','bold');doc.setFontSize(11);
-   doc.text(String(cert.certificate_number),22,163,{maxWidth:95});
-   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('DATE OF ISSUE',22,173);
-   doc.setFont('helvetica','bold');doc.setFontSize(10);
-   doc.text(new Date(cert.issued_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),22,180);
-   try{
-     if(!qr||!qr.startsWith('data:image/png;base64,'))throw new Error('QR image generation failed');
-     doc.addImage(qr,'PNG',134.5,150,28,28,'CERTQR','FAST');
-     doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('Scan to verify',148.5,183,{align:'center'});
-   }catch(e){console.error('Certificate QR generation failed:',e);doc.setFontSize(8);doc.text('Verify using certificate number',148.5,174,{align:'center'});}
-   if(stampData)doc.addImage(stampData,'PNG',232,149,34,34,'STSSTAMP','FAST');
-   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('Authorized Signatory',249,187,{align:'center'});
-   doc.setDrawColor(...accent);doc.line(20,191,277,191);
-   doc.setFontSize(8);doc.text('Issued by Smart Tax Solution | smarttaxsolution.site',148.5,196,{align:'center'});
-   doc.setFontSize(6.5);doc.text('Private training certificate; issuer registrations do not confer government accreditation on this course.',148.5,200,{align:'center'});
+   doc.text('Proudly presented to',center,70,{align:'center'});
+   // Bounded text keeps even long names/course titles inside their own slots.
+   function title(value,y,maxSize,width,minSize){
+     doc.setFont('times','bold');let sz=maxSize;doc.setFontSize(sz);
+     while(doc.getTextWidth(String(value))>width&&sz>minSize){doc.setFontSize(--sz);}
+     let lines=doc.splitTextToSize(String(value),width);
+     while(lines.length>2&&sz>7){doc.setFontSize(--sz);lines=doc.splitTextToSize(String(value),width);}
+     if(lines.length>2)throw new Error('Student name or course title is too long for this certificate. Contact support.');
+     doc.text(lines,center,lines.length===2?y-3:y,{align:'center',lineHeightFactor:1.08});
+   }
+   doc.setTextColor(...blue);title(profile?.full_name||'Student Name',84,31,240,18);
+   doc.setDrawColor(...gold);doc.setLineWidth(.3);doc.line(73,91,224,91);
+   doc.setFont('times','italic');doc.setFontSize(13);doc.setTextColor(...ink);
+   doc.text('has successfully completed the training course and passed the assessment in',center,99,{align:'center'});
+   doc.setTextColor(...blue);title(course,112,23,244,15);
+   // Actual recorded exam results, not invented grades or claims.
+   doc.setFillColor(239,244,248);doc.roundedRect(36,124,225,21,2,2,'F');
+   doc.setDrawColor(201,213,225);doc.setLineWidth(.3);doc.line(111,128,111,141);doc.line(186,128,186,141);
+   const assessed=Number(a.question_count)>0&&a.score!=null?String(a.score)+' / '+String(a.question_count):'Recorded';
+   for(const [x,label,value] of [[73.5,'ASSESSMENT SCORE',pct.toFixed(2)+'%'],[148.5,'MARKS OBTAINED',assessed],[223.5,'ASSESSMENT RESULT','PASSED']]){
+     doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...soft);doc.text(label,x,131,{align:'center'});
+     doc.setTextColor(...blue);doc.setFontSize(16);doc.text(value,x,140,{align:'center'});
+   }
+   doc.setDrawColor(...gold);doc.setLineWidth(.35);doc.line(23,150,274,150);
+   doc.setFont('helvetica','bold');doc.setFontSize(7.3);doc.setTextColor(...soft);doc.text('CREDENTIAL ID',32,157);doc.text('ISSUED ON',32,171);
+   doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...blue);
+   const id=String(cert.certificate_number);while(doc.getTextWidth(id)>92&&doc.getFontSize()>7)doc.setFontSize(doc.getFontSize()-1);
+   doc.text(id,32,162,{maxWidth:92});
+   doc.setFontSize(10);doc.text(new Date(cert.issued_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),32,176);
+   doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...soft);doc.text('Verify at smarttaxsolution.site',32,183);
+   if(qr&&qr.startsWith('data:image/png;base64,')){doc.addImage(qr,'PNG',135.5,152,26,26,'CERTQR','FAST');doc.setFont('helvetica','bold');doc.setFontSize(7.5);doc.setTextColor(...blue);doc.text('SCAN TO VERIFY',center,183,{align:'center'});}
+   else{doc.setFontSize(8);doc.text('Verify with credential ID',center,174,{align:'center'});}
+   if(stampData)placeAsset(doc,stamp,231,151,28,28,'STSSTAMP');
+   doc.setDrawColor(...gold);doc.line(222,179,268,179);
+   doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...blue);doc.text('Authorized Signatory',245,183,{align:'center'});
+   doc.setDrawColor(...gold);doc.line(23,187,274,187);
+   doc.setFont('helvetica','normal');doc.setFontSize(7.3);doc.setTextColor(...ink);
+   doc.text('Issuer registrations: UDYAM-RJ-15-0042566  |  QMS ISO 9001:2015 record: GCS/QMS/11666',center,193,{align:'center'});
+   doc.setFontSize(6.7);doc.setTextColor(...soft);
+   doc.text('Private training certificate. Issuer registrations do not constitute government accreditation of the course.',center,197,{align:'center'});
 
  }else{
    // Subtle horizontal Smart Tax watermark rows, matching the supplied reference image.
