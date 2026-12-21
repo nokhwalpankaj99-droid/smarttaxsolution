@@ -1,0 +1,39 @@
+name: Billing isolated QA
+on:
+  push:
+    branches: ["qa/billing-isolated-2026-12-21"]
+    paths:
+      - "tests/billing-isolated/**"
+      - ".github/workflows/billing-isolated-qa.yml"
+permissions:
+  contents: read
+jobs:
+  isolated-billing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install QA dependencies
+        run: |
+          python -m pip install playwright==1.51.0 PyMuPDF==1.25.5 Pillow==11.1.0
+          python -m playwright install --with-deps chromium
+      - name: Download pinned public PDF libraries
+        run: |
+          mkdir -p tests/billing-isolated/vendor
+          curl --fail --silent --show-error --location https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js -o tests/billing-isolated/vendor/html2canvas.min.js
+          curl --fail --silent --show-error --location https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js -o tests/billing-isolated/vendor/jspdf.umd.min.js
+          echo 'e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb  tests/billing-isolated/vendor/html2canvas.min.js' | sha256sum -c -
+          echo '98ccf17aa10c20bb1301762618fcc9b6ab3a4e7f26b6071d64d0b41154df3875  tests/billing-isolated/vendor/jspdf.umd.min.js' | sha256sum -c -
+      - name: Execute isolated billing browser tests
+        run: python tests/billing-isolated/run_test.py
+      - name: Upload synthetic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: billing-isolated-qa
+          path: tests/billing-isolated/output/
+          if-no-files-found: warn
+          retention-days: 7
