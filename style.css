@@ -158,7 +158,7 @@ h1 span{color:#173d70}.hero-copy>p{font-size:16px;line-height:1.8;color:#5d6b7f}
  .mobile-profile{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#173d70;border:1px solid #e4eaf2;font-size:18px}
  .mobile-greeting{margin:0 0 17px}
  .mobile-greeting>span,.mobile-section-head span{font-size:9px;font-weight:850;letter-spacing:1.5px;color:#718198}
- .mobile-greeting h1{font-size:26px;line-height:1.17;letter-spacing:-.8px;color:#142b4a;margin:7px 0 6px;max-width:360px}
+ .mobile-greeting .mobile-greeting-heading{font-size:26px;line-height:1.17;letter-spacing:-.8px;color:#142b4a;margin:7px 0 6px;max-width:360px}
  .mobile-greeting p{font-size:12px;color:#6d7b90;margin:0}
  .mobile-feature-card{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:126px;padding:20px;border-radius:18px;color:#fff;background:linear-gradient(120deg,#102e54,#176c83);box-shadow:0 12px 25px rgba(20,64,93,.16);position:relative;overflow:hidden}
  .mobile-feature-card:after{content:"";position:absolute;width:160px;height:160px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-45px;top:-62px;box-shadow:0 0 0 24px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025)}
@@ -199,7 +199,7 @@ h1 span{color:#173d70}.hero-copy>p{font-size:16px;line-height:1.8;color:#5d6b7f}
 }
 @media(max-width:370px){
  .mobile-app-home{padding-left:13px;padding-right:13px}
- .mobile-greeting h1{font-size:24px}
+ .mobile-greeting .mobile-greeting-heading{font-size:24px}
  .mobile-action-grid>a{padding:12px}
 }
 
@@ -236,5 +236,5 @@ body{background:#fff;color:#172b45}
 .course-card{box-shadow:0 6px 22px rgba(20,43,74,.035)}
 .course-card h3{color:#172b45}
 @media(max-width:900px){.hero{grid-template-columns:1fr;padding:55px 24px;gap:30px}.hero-showcase{justify-self:stretch;max-width:none}.app-welcome-inner{grid-template-columns:1fr 1.5fr}}
-@media(max-width:620px){body{background:#f4f7fb}.site-header{padding:9px 15px}.mobile-app-home{padding-top:17px}.mobile-greeting h1{font-size:28px;line-height:1.14}.mobile-feature-card{background:linear-gradient(120deg,#102b4b,#17647a);border-radius:15px}.mobile-action-grid>a{border-radius:13px;box-shadow:0 4px 15px rgba(20,43,74,.045)}.mobile-help-card{border-radius:13px}.app-bottom-nav{border-radius:15px}}
+@media(max-width:620px){body{background:#f4f7fb}.site-header{padding:9px 15px}.mobile-app-home{padding-top:17px}.mobile-greeting .mobile-greeting-heading{font-size:28px;line-height:1.14}.mobile-feature-card{background:linear-gradient(120deg,#102b4b,#17647a);border-radius:15px}.mobile-action-grid>a{border-radius:13px;box-shadow:0 4px 15px rgba(20,43,74,.045)}.mobile-help-card{border-radius:13px}.app-bottom-nav{border-radius:15px}}
 @media(prefers-reduced-motion:reduce){.service-visual:before,.service-visual,.button{transition:none!important}}
