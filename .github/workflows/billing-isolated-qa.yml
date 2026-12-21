@@ -3,6 +3,7 @@ on:
   push:
     branches: ["qa/billing-isolated-2026-12-21"]
     paths:
+      - "billing.html"
       - "tests/billing-isolated/**"
       - ".github/workflows/billing-isolated-qa.yml"
 permissions:
