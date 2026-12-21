@@ -1,6 +1,8 @@
 from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import fitz, json, re, xml.etree.ElementTree as ET
+import zxingcpp
+from urllib.parse import urlsplit, parse_qs
 from PIL import Image
 from datetime import date, timedelta
 ROOT=Path(__file__).resolve().parent
@@ -22,11 +24,12 @@ def fill(page,selector,val):
     page.locator(selector).fill(str(val))
 def status(page,text):
     expect(page.locator('#status')).to_contain_text(text,timeout=10000)
-def save_pdf(page,name,text):
+def save_pdf(page,name,text,expected_amount=None):
     expect(page.locator('#document')).to_contain_text(text)
     with page.expect_download(timeout=45000) as d:
         page.locator('#download').click()
     path=OUTPUT/(name+'.pdf');d.value.save_as(path)
+    assert path.stat().st_size < 2*1024*1024, f'{name} PDF too large: {path.stat().st_size} bytes'
     with fitz.open(path) as doc:
         assert len(doc)>=1
         page0=doc[0]
@@ -35,6 +38,15 @@ def save_pdf(page,name,text):
         img=Image.frombytes("RGB",(pix.width,pix.height),pix.samples)
         assert len(img.getcolors(maxcolors=1000000) or [])>50, name+' blank PDF'
         img.save(OUTPUT/(name+'.png'))
+        if expected_amount is not None:
+            qr_pix=page0.get_pixmap(matrix=fitz.Matrix(3,3),alpha=False)
+            qr_img=Image.frombytes('RGB',(qr_pix.width,qr_pix.height),qr_pix.samples)
+            codes=zxingcpp.read_barcodes(qr_img)
+            decoded=[v.text for v in codes if v.text.startswith('upi://pay?')]
+            assert len(decoded)==1, f'{name}: payment QR not decoded'
+            params=parse_qs(urlsplit(decoded[0]).query)
+            assert params.get('pa')==['demo-payment@invalid'] and params.get('am')==[expected_amount] and params.get('cu')==['INR'], f'{name}: wrong QR payment fields'
+            check('PDF QR independently decoded: '+name, 'Synthetic UPI ID and INR '+expected_amount)
         return {'pages':len(doc),'dimensions_mm':[round(page0.rect.width*25.4/72,1),round(page0.rect.height*25.4/72,1)],'bytes':path.stat().st_size}
 with sync_playwright() as p:
     browser=p.chromium.launch(args=['--no-sandbox','--disable-dev-shm-usage'])
@@ -83,7 +95,7 @@ with sync_playwright() as p:
     expect(page.locator('#invoiceUpiQr')).to_be_visible();page.locator('#invoiceUpiQr').evaluate('(e)=>e.decode()')
     assert page.locator('#invoiceUpiQr').evaluate('e=>e.naturalWidth>0')
     check('Annual non-GST invoice, logo, watermark and QR')
-    info=save_pdf(page,'invoice-unpaid','SERVICE INVOICE')
+    info=save_pdf(page,'invoice-unpaid','SERVICE INVOICE','3000.00')
     assert info['dimensions_mm']==[210.0,148.0] and info['pages']==1,info
     check('Invoice direct PDF download',str(info))
     page.locator('#close').click();iid=page.evaluate('window.__test.rows.invoices[0].id')
@@ -95,7 +107,7 @@ with sync_playwright() as p:
     check('Partial payment receipt and direct PDF',str(info))
     page.locator('#close').click();tab(page,'Invoices');expect(page.locator('#view')).to_contain_text('Part paid');expect(page.locator('#view')).to_contain_text('2,000.00')
     page.locator('#view').get_by_role('button',name='PDF',exact=True).first.click();expect(page.locator('#document')).to_contain_text('Balance ₹2,000.00');expect(page.locator('#document')).to_contain_text('Amount: ₹2,000.00')
-    info=save_pdf(page,'invoice-partpaid','SERVICE INVOICE');check('Partial payment reduces invoice and QR balance',str(info))
+    info=save_pdf(page,'invoice-partpaid','SERVICE INVOICE','2000.00');check('Partial payment reduces invoice and QR balance',str(info))
     page.locator('#close').click();page.locator('#view').get_by_role('button',name='Payment link',exact=True).first.click();expect(page.locator('#payLinkDialog')).to_be_visible();expect(page.locator('#payLinkSummary')).to_contain_text('2,000.00');assert re.search('#[a-f0-9-]{36}$',page.locator('#payLinkUrl').input_value())
     link=page.locator('#payLinkUrl').input_value();token=link.split('#')[1];page.locator('#closePayLink').click();check('Invoice-linked payment share')
     pub=ctx.new_page();pub.add_init_script(script='window.__paymentFixture='+json.dumps({'token':token,'invoice_no':page.evaluate('window.__test.rows.invoices[0].invoice_no'),'firm_name':'Smart Tax Solution','balance':2000,'payment_status':'Outstanding','upi_id':'demo-payment@invalid'}))
