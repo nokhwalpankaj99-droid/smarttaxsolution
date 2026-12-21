@@ -1601,7 +1601,7 @@ const invoiceTable=list=>table(['Invoice','Date','Client','Type','Total','Receiv
 // A payment-link receipt is derived from the immutable, admin-confirmed request.
 const receiptReferenceKey=r=>String(r.reference||'').trim().toLowerCase();
 function requestReceiptEligible(r){return !!r&&r.status==='Paid'&&validFactorId(r.id)&&!!r.closed_by&&Number.isFinite(Date.parse(r.closed_at))&&receiptReferenceKey(r).length>=3&&Number.isFinite(Number(r.amount))&&Number(r.amount)>0&&data.payment_requests.filter(x=>x.status==='Paid'&&receiptReferenceKey(x)===receiptReferenceKey(r)).length===1}
-const requestReceiptNo=r=>'STS-PLR-'+r.id.toUpperCase();
+const requestReceiptNo=r=>r.receipt_no||('STS-PLR-'+r.id.toUpperCase());
 const requestConfirmedDate=r=>new Date(r.closed_at).toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
 function requestReceiptAction(r){return requestReceiptEligible(r)?button('View receipt / PDF','requestReceipt',r.id):r.status==='Paid'?'<span class="muted">Receipt unavailable — verification/reference check required.</span>':'Closed'}
 function requestReceiptTable(list){return table(['Receipt','Confirmed date','Customer / purpose','Amount','UTR / reference','Action'],list.map(r=>[e(requestReceiptNo(r)),e(localDate(requestConfirmedDate(r))),e(r.client_name)+'<br>'+e(r.purpose),money(r.amount),e(r.reference),requestReceiptAction(r)]))}
