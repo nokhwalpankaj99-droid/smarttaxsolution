@@ -1,0 +1,19 @@
+name: Learning Academy browser QA
+on:
+  push:
+    branches: [main]
+    paths: ['learning.html','learning.js','student.html','tests/learning_browser_test.py','.github/workflows/learning-browser-qa.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.52.0
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/learning_browser_test.py
