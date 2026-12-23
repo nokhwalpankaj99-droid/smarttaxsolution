@@ -9,7 +9,7 @@ server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(http.se
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f'http://127.0.0.1:{server.server_port}'
 mock=r"""
-const record={id:'test-certificate',certificate_number:'STS-TEST-BROWSER-20261219',issued_at:'2026-12-19T00:00:00Z',revoked_at:null,attempt_id:'test-attempt',exam_attempts:{question_count:50,score:45,percentage:90,passed:true,courses:{title:'GST Course',slug:'gst'}}};
+const record={id:'test-certificate',certificate_number:'STS-TEST-BROWSER-20261219',issued_at:'2026-12-19T00:00:00Z',revoked_at:null,attempt_id:'test-attempt',exam_attempts:{question_count:50,score:45,percentage:90,passed:true,subject_results:[{subject:'GST fundamentals & supply',max_marks:10,marks:9},{subject:'Registration & compliance',max_marks:10,marks:9},{subject:'Invoicing & movement of goods',max_marks:10,marks:9},{subject:'Input tax credit & reconciliation',max_marks:10,marks:9},{subject:'Returns, refunds & exports',max_marks:10,marks:9}],courses:{title:'GST Course',slug:'gst'}}};
 const user={id:'fixture-student',email:'example@example.invalid'};
 window.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user}}}),onAuthStateChange:()=>{},getUser:async()=>({data:{user}})},from(table){
  let filters={};
@@ -50,6 +50,13 @@ with sync_playwright() as p:
  assert doc[0].rect.width>doc[0].rect.height
  doc[0].get_pixmap(matrix=fitz.Matrix(1.25,1.25)).save(output/'certificate-render.png')
  print('PASS: actual PDF browser download, expected filename, one-page landscape, correct student/number/score/disclaimer, embedded QR, issuer brand and stamp images, registration and actual marks')
+ with page.expect_download(timeout=20000) as d:page.get_by_role('button',name='Download Marksheet PDF').click()
+ marks=output/'test-marksheet.pdf';d.value.save_as(marks);mdoc=fitz.open(marks);mtxt=' '.join(mdoc[i].get_text() for i in range(len(mdoc)))
+ for expected in ('STATEMENT OF MARKS','GST fundamentals & supply','Registration & compliance','Invoicing & movement of goods','Input tax credit & reconciliation','Returns, refunds & exports','TOTAL','90.00%','Overall result: PASS'):assert expected in mtxt,expected
+ assert len(mdoc)==1, len(mdoc)
+ assert len(mdoc[0].get_images())==3, 'Marksheet logo, QR or stamp missing'
+ mdoc[0].get_pixmap(matrix=fitz.Matrix(1.1,1.1)).save(output/'marksheet-render.png')
+ print('PASS: actual subject-wise marksheet download, total, QR, and percentage')
  for value in ('UNKNOWN','REVOKED','FAILED'):
   page.locator('#certificateLookup').fill(value);page.locator('#certificateLookupButton').click()
   expect(page.locator('#certificateLookupStatus')).to_have_text('No valid certificate with this number belongs to your account.')
@@ -67,3 +74,4 @@ with sync_playwright() as p:
  assert not errors
  browser.close()
 server.shutdown()
+

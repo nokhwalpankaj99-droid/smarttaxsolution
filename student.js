@@ -18,17 +18,34 @@ function status(msg){$('auth-status').textContent=msg||'';}
 function showAuth(mode='login'){ $('authView').classList.remove('hide');$('dashboardView').classList.add('hide');$('loginFields').classList.toggle('hide',mode!=='login');$('registerFields').classList.toggle('hide',mode!=='register');$('resetFields').classList.toggle('hide',mode!=='reset');$('authTitle').textContent=mode==='register'?'Create Student Account':mode==='reset'?'Reset Password':'Student Login';$('authSubtitle').textContent=mode==='register'?'Create your secure account to access courses and exams.':mode==='reset'?'We will email you a secure password reset link.':'Enter your registered email and password.';status('');}
 function view(name){['overview','profile','exams','certificates'].forEach(v=>$('view-'+v).classList.toggle('hide',v!==name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));}
 function setExamLinks(){const g=$('gstCount').value,t=$('itCount').value,a=$('accountingCount')?.value||'50';$('gstExam').href='exam.html?course=gst&count='+g;$('itExam').href='exam.html?course=income-tax&count='+t;if($('accountingExam'))$('accountingExam').href='exam.html?course=complete-accounting&count='+a;}
+// Only display server-recorded breakdowns whose sums match the assessment record.
+// Historical attempts with no breakdown retain their actual total marks.
+function subjectRows(a) {
+ const raw=a?.subject_results;
+ if(!Array.isArray(raw)||!raw.length)return null;
+ const seen=new Set();let max=0,obtained=0;
+ for(const r of raw){
+  if(!r||typeof r.subject!=='string'||!r.subject.trim()||seen.has(r.subject)||
+   !Number.isInteger(r.max_marks)||r.max_marks<=0||!Number.isInteger(r.marks)||r.marks<0||r.marks>r.max_marks)return null;
+  seen.add(r.subject);max+=r.max_marks;obtained+=r.marks;
+ }
+ return max===Number(a.question_count)&&obtained===Number(a.score)?raw:null;
+}
+function subjectSummary(a){
+ const rows=subjectRows(a);
+ return rows?'<details style="margin-top:6px"><summary>Subject-wise marks</summary><ul style="padding-left:18px">'+rows.map(r=>'<li>'+esc(r.subject)+': '+esc(r.marks)+' / '+esc(r.max_marks)+'</li>').join('')+'</ul></details>':'<small class="muted">Subject detail not recorded</small>';
+}
 async function loadDashboard(user){
  currentUser=user;$('authView').classList.add('hide');$('dashboardView').classList.remove('hide');$('studentEmail').textContent=user.email||'';view('overview');
  let p=await db.from('profiles').select('id,full_name,phone,father_name,mother_name,address,role,created_at').eq('id',user.id).maybeSingle();
  profile=p.data||{id:user.id,full_name:user.user_metadata?.full_name||'',phone:user.user_metadata?.phone||'',father_name:'',mother_name:'',address:'',role:'student'};
  $('welcomeName').textContent='Welcome, '+(profile.full_name||'Student');$('profileName').value=profile.full_name||'';$('profilePhone').value=profile.phone||'';$('profileFather').value=profile.father_name||'';$('profileMother').value=profile.mother_name||'';$('profileAddress').value=profile.address||'';$('profileEmail').value=user.email||'';
- const a=await db.from('exam_attempts').select('id,course_id,question_count,score,percentage,passed,submitted_at,courses(title,slug)').eq('student_id',user.id).order('submitted_at',{ascending:false}).limit(100);
- attempts=a.data||[];const c=await db.from('certificates').select('id,certificate_number,issued_at,revoked_at,attempt_id,exam_attempts(question_count,score,percentage,passed,courses(title,slug))').eq('student_id',user.id).order('issued_at',{ascending:false});
+ const a=await db.from('exam_attempts').select('id,course_id,question_count,score,percentage,passed,subject_results,submitted_at,courses(title,slug)').eq('student_id',user.id).order('submitted_at',{ascending:false}).limit(100);
+ attempts=a.data||[];const c=await db.from('certificates').select('id,certificate_number,issued_at,revoked_at,attempt_id,exam_attempts(question_count,score,percentage,passed,subject_results,courses(title,slug))').eq('student_id',user.id).order('issued_at',{ascending:false});
  certificates=c.data||[];
  $('attemptCount').textContent=a.error?'—':String(attempts.length);$('certCount').textContent=c.error?'—':String(certificates.filter(x=>!x.revoked_at).length);
  $('averageScore').textContent=attempts.length?Math.round(attempts.reduce((n,x)=>n+Number(x.percentage||0),0)/attempts.length)+'%':'—';
- $('attemptsTable').innerHTML=a.error?'<p>Results could not be loaded. Please check database policies.</p>':attempts.length?'<table><thead><tr><th>Course</th><th>Questions</th><th>Score</th><th>Result</th><th>Date</th></tr></thead><tbody>'+attempts.map(x=>'<tr><td>'+esc(x.courses?.title||x.courses?.slug||'Course')+'</td><td>'+esc(x.question_count)+'</td><td>'+esc(x.percentage)+'%</td><td><span class="pill" style="'+(x.passed?'':'background:#fff0ee;color:#a33')+'">'+(x.passed?'PASS':'NOT PASSED')+'</span></td><td>'+esc(new Date(x.submitted_at).toLocaleDateString())+'</td></tr>').join('')+'</tbody></table>':'<p>No exam attempts found yet. Choose a course on Overview to begin.</p>';
+ $('attemptsTable').innerHTML=a.error?'<p>Results could not be loaded. Please check database policies.</p>':attempts.length?'<table><thead><tr><th>Course</th><th>Questions</th><th>Score</th><th>Result</th><th>Date</th></tr></thead><tbody>'+attempts.map(x=>'<tr><td>'+esc(x.courses?.title||x.courses?.slug||'Course')+subjectSummary(x)+'</td><td>'+esc(x.question_count)+'</td><td>'+esc(x.percentage)+'%</td><td><span class="pill" style="'+(x.passed?'':'background:#fff0ee;color:#a33')+'">'+(x.passed?'PASS':'NOT PASSED')+'</span></td><td>'+esc(new Date(x.submitted_at).toLocaleDateString())+'</td></tr>').join('')+'</tbody></table>':'<p>No exam attempts found yet. Choose a course on Overview to begin.</p>';
  $('certificatesList').innerHTML=c.error?'<p>Certificates could not be loaded. Please check database policies.</p>':certificates.filter(x=>!x.revoked_at).length?certificates.filter(x=>!x.revoked_at).map((x,i)=>'<article class="tile" style="margin:12px 0"><div class="row"><div><h3>'+esc(x.exam_attempts?.courses?.title||'Course Certificate')+'</h3><p class="muted">Certificate No: '+esc(x.certificate_number)+'</p><small>Issued '+esc(new Date(x.issued_at).toLocaleDateString())+' · Score '+esc(x.exam_attempts?.percentage??'—')+'%</small></div><div class="actions"><a class="btn" href="verify-certificate.html?number='+encodeURIComponent(x.certificate_number)+'" target="_blank" rel="noopener">View / Verify</a><button class="btn" type="button" data-pdf="certificate" data-cert-index="'+i+'">Download Certificate PDF</button><button class="btn secondary" type="button" data-pdf="marksheet" data-cert-index="'+i+'">Download Marksheet PDF</button></div></div></article>').join(''):'<p>No certificates have been issued to your account yet.</p>';
  $('certificatesList').querySelectorAll('[data-pdf]').forEach(b=>b.addEventListener('click',async()=>{
    b.disabled=true;const out=$('certificateLookupStatus');out.textContent='Preparing PDF…';
@@ -40,7 +57,7 @@ async function loadDashboard(user){
  if(requested){$('certificateLookup').value=requested.slice(0,80);view('certificates');}
  if(a.error||c.error) console.warn('Student records could not be fully loaded',a.error||c.error);
 }
-$('certificateLookupForm').addEventListener('submit',async e=>{e.preventDefault();const out=$('certificateLookupStatus'),button=$('certificateLookupButton');if(!currentUser)return;button.disabled=true;out.textContent='Checking certificate…';try{const number=$('certificateLookup').value.trim();if(!number){out.textContent='Please enter a certificate number.';return;}const {data,error}=await db.from('certificates').select('id,certificate_number,issued_at,revoked_at,attempt_id,exam_attempts(question_count,score,percentage,passed,courses(title,slug))').eq('student_id',currentUser.id).eq('certificate_number',number).maybeSingle();if(error)throw error;if(!data||data.revoked_at||!data.exam_attempts?.passed){out.textContent='No valid certificate with this number belongs to your account.';return;}await downloadDocument(data,'certificate');out.textContent='Certificate PDF download started.';}catch(e){console.error('Certificate download failed',e);out.textContent=e.message||'Unable to download. Please try again or contact support.';}finally{button.disabled=false;}});
+$('certificateLookupForm').addEventListener('submit',async e=>{e.preventDefault();const out=$('certificateLookupStatus'),button=$('certificateLookupButton');if(!currentUser)return;button.disabled=true;out.textContent='Checking certificate…';try{const number=$('certificateLookup').value.trim();if(!number){out.textContent='Please enter a certificate number.';return;}const {data,error}=await db.from('certificates').select('id,certificate_number,issued_at,revoked_at,attempt_id,exam_attempts(question_count,score,percentage,passed,subject_results,courses(title,slug))').eq('student_id',currentUser.id).eq('certificate_number',number).maybeSingle();if(error)throw error;if(!data||data.revoked_at||!data.exam_attempts?.passed){out.textContent='No valid certificate with this number belongs to your account.';return;}await downloadDocument(data,'certificate');out.textContent='Certificate PDF download started.';}catch(e){console.error('Certificate download failed',e);out.textContent=e.message||'Unable to download. Please try again or contact support.';}finally{button.disabled=false;}});
 $('loginBtn').addEventListener('click',async()=>{const email=$('auth-email').value.trim(),password=$('auth-password').value;if(!email||!password){status('Enter your registered email and password.');return;}const b=$('loginBtn');b.disabled=true;status('Signing in…');try{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;await loadDashboard(r.data.user);}catch(e){status(e.message||'Login failed. Check your details and try again.');}finally{b.disabled=false;}});
 $('registerBtn').addEventListener('click',async()=>{const name=$('auth-name').value.trim(),father=$('auth-father').value.trim(),mother=$('auth-mother').value.trim(),address=$('auth-address').value.trim(),phone=$('auth-phone').value.trim(),email=$('reg-email').value.trim(),password=$('reg-password').value;if(!name||!father||!mother||!address||!phone||!email||password.length<8){status('Complete all personal details and use a password of at least 8 characters.');return;}const b=$('registerBtn');b.disabled=true;status('Creating account…');try{const r=await db.auth.signUp({email,password,options:{data:{full_name:name,phone,father_name:father,mother_name:mother,address}}});if(r.error)throw r.error;if(r.data.session){await loadDashboard(r.data.user);}else{showAuth('login');$('auth-email').value=email;status('Registration received. Check your email to confirm the account, then log in.');}}catch(e){status(e.message||'Registration failed.');}finally{b.disabled=false;}});
 $('showRegister').addEventListener('click',()=>showAuth('register'));$('showLogin').addEventListener('click',()=>showAuth('login'));$('forgotPassword').addEventListener('click',e=>{e.preventDefault();showAuth('reset');});$('resetBack').addEventListener('click',()=>{passwordRecoveryActive=false;$('resetRequestFields').classList.remove('hide');$('newPasswordFields').classList.add('hide');showAuth('login');});
@@ -162,43 +179,55 @@ async function downloadDocument(cert,kind){
    doc.text('Private training certificate. Issuer registrations do not constitute government accreditation of the course.',center,197,{align:'center'});
 
  }else{
-   // Subtle horizontal Smart Tax watermark rows, matching the supplied reference image.
-   doc.setFont('times','normal');doc.setFontSize(8);doc.setTextColor(222,224,227);
-   for(let wy=9;wy<h-8;wy+=11){for(let wx=7;wx<w-45;wx+=76){doc.text('Smart Tax',wx,wy);}}
-   doc.setTextColor(...navy);
-   doc.setFontSize(19);doc.text('STATEMENT OF MARKS',w/2,38,{align:'center'});
-   doc.setFontSize(11);doc.setFont('helvetica','normal');doc.text('Student Assessment Record',w/2,45,{align:'center'});
-   doc.setDrawColor(...gold);doc.line(20,50,w-20,50);
-   doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('STUDENT DETAILS',20,60);
-   doc.setFont('helvetica','normal');doc.setFontSize(9.5);
-   const details=[
-    ['Full Name',profile?.full_name||'—'],["Father's Name",profile?.father_name||'—'],["Mother's Name",profile?.mother_name||'—'],
-    ['Mobile',profile?.phone||'—'],['Email',currentUser?.email||'—'],['Address',profile?.address||'—'],
-    ['Course',course],['Certificate No.',cert.certificate_number],['Issue Date',new Date(cert.issued_at).toLocaleDateString()]
-   ];
-   let y=68;
-   details.forEach(([label,value])=>{
-     const lines=doc.splitTextToSize(String(value),115);
-     doc.setFont('helvetica','bold');doc.text(label,20,y);
-     doc.setFont('helvetica','normal');doc.text(lines,66,y);
-     y+=Math.max(7,lines.length*5+1);
-   });
-   y+=5;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('ASSESSMENT RESULT',20,y);y+=7;
-   const rows=[['Assessment','Maximum Marks','Marks Obtained','Result'],[course,String(a.question_count||'—'),String(a.score??'—'),passed?'PASS':'NOT PASSED']];
-   const widths=[75,35,38,32],x0=20,rowH=12;
-   let x=x0;
-   widths.forEach((cw,i)=>{doc.setFillColor(237,243,249);doc.rect(x,y,cw,rowH,'FD');doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.text(rows[0][i],x+cw/2,y+7.5,{align:'center',maxWidth:cw-2});x+=cw;});
-   y+=rowH;x=x0;
-   widths.forEach((cw,i)=>{doc.setFillColor(255,255,255);doc.rect(x,y,cw,rowH,'S');doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text(rows[1][i],x+cw/2,y+7.5,{align:'center',maxWidth:cw-2});x+=cw;});
-   y+=rowH+7;doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('Percentage: '+pct.toFixed(2)+'%',20,y);
-   if(stampData){doc.addImage(stampData,'PNG',20,222,42,42,'STSMARKSTAMP','FAST');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...navy);doc.text('Authorized Signatory',41,267,{align:'center'});}
-   doc.text('Overall Result: '+(passed?'PASS':'NOT PASSED'),105,y);
-   try{
-     if(!qr||!qr.startsWith('data:image/png;base64,'))throw new Error('QR image generation failed');
-     doc.addImage(qr,'PNG',w-45,h-53,30,30,'MARKQR','FAST');doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('SCAN TO VERIFY',w-30,h-20,{align:'center'});
-   }catch(e){console.error('Marksheet QR generation failed:',e);alert('QR Code generate nahi hua: '+(e.message||e));}
-   doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);doc.text('Private training record · Verify certificate status using the QR code',w/2,h-15,{align:'center'});
-   doc.setTextColor(...navy);
+   // Print-ready statement of marks, using only actual server-scored results.
+   const ink=[24,46,67],light=[239,245,248],green=[18,103,79];
+   const recorded=subjectRows(a);
+   const rows=recorded||[{subject:'Overall assessment (historical)',max_marks:Number(a.question_count),marks:Number(a.score)}];
+   function markHeader(isContinuation=false){
+    doc.setFillColor(255,255,255);doc.rect(0,0,w,h,'F');
+    doc.setDrawColor(...navy);doc.setLineWidth(.65);doc.rect(8,8,w-16,h-16);
+    doc.setDrawColor(...gold);doc.setLineWidth(.25);doc.rect(10,10,w-20,h-20);
+    if(logoData)placeAsset(doc,logo,63,13,84,16,'STSLOGO');
+    else{doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...navy);doc.text('SMART TAX SOLUTION',w/2,23,{align:'center'});}
+    doc.setFont('helvetica','bold');doc.setTextColor(...navy);doc.setFontSize(19);doc.text('STATEMENT OF MARKS',w/2,39,{align:'center'});
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...muted);doc.text(isContinuation?'Subject breakdown - continued':'Student assessment record | Sri Ganganagar, Rajasthan',w/2,45,{align:'center'});
+    doc.setDrawColor(...gold);doc.line(18,50,w-18,50);
+   }
+   markHeader();let y=58;
+   const details=[['Student',profile?.full_name||'Student'],['Father',profile?.father_name||'-'],['Mother',profile?.mother_name||'-'],['Course',course],['Certificate No.',String(cert.certificate_number)],['Issued',new Date(cert.issued_at).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})]];
+   for(const [label,value] of details){
+    doc.setTextColor(...ink);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(label,19,y);
+    doc.setFont('helvetica','normal');const lines=doc.splitTextToSize(String(value),138);
+    if(lines.length>3)throw new Error('Student details are too long for the marksheet. Please contact support.');
+    doc.text(lines,54,y);y+=Math.max(7,lines.length*4.3+2);
+   }
+   y+=3;
+   const widths=[83,29,30,30],x0=19;
+   function tableHead(){
+    doc.setFillColor(...navy);doc.rect(x0,y,172,10,'F');
+    doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(8.5);
+    let x=x0;['Subject / assessment','Maximum','Obtained','Percentage'].forEach((label,i)=>{doc.text(label,i===0?x+3:x+widths[i]/2,y+6.5,{align:i===0?'left':'center'});x+=widths[i];});y+=10;
+   }
+   function tableRow(r,i,total=false){
+    doc.setFont('helvetica',total?'bold':'normal');doc.setFontSize(9);
+    const lines=doc.splitTextToSize(String(r.subject),widths[0]-6),rh=Math.max(10,lines.length*4.5+5);
+    if(y+rh>224){doc.addPage();markHeader(true);y=58;tableHead();}
+    doc.setFillColor(...(total?[222,235,229]:i%2?light:[255,255,255]));doc.rect(x0,y,172,rh,'F');
+    doc.setDrawColor(208,220,225);doc.setLineWidth(.18);doc.rect(x0,y,172,rh);
+    doc.setTextColor(...ink);doc.text(lines,x0+3,y+5.2);
+    const vals=[String(r.max_marks),String(r.marks),r.max_marks>0?(Math.round(10000*r.marks/r.max_marks)/100).toFixed(2)+'%':'-'];
+    let xx=x0+widths[0];vals.forEach((v,j)=>{doc.text(v,xx+widths[j+1]/2,y+rh/2+1.3,{align:'center'});xx+=widths[j+1];});
+    y+=rh;
+   }
+   tableHead();rows.forEach((r,i)=>tableRow(r,i));tableRow({subject:'TOTAL',max_marks:Number(a.question_count),marks:Number(a.score)},rows.length,true);
+   if(y+16>230){doc.addPage();markHeader(true);y=58;}
+   doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(...green);doc.text('Overall result: '+(passed?'PASS':'NOT PASSED')+'  |  '+pct.toFixed(2)+'%',19,y+8);
+   if(!recorded){doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...muted);doc.text('Subject-wise marks were not stored for this historical assessment.',19,y+14);}
+   if(stampData)placeAsset(doc,stamp,22,237,33,30,'STSMARKSTAMP');
+   doc.setFont('helvetica','bold');doc.setTextColor(...navy);doc.setFontSize(8);doc.text('Authorized Signatory',38.5,272,{align:'center'});
+   if(qr&&qr.startsWith('data:image/png;base64,')){doc.addImage(qr,'PNG',160,236,28,28,'MARKQR','FAST');doc.setFontSize(7.5);doc.text('SCAN TO VERIFY',174,269,{align:'center'});}
+   doc.setDrawColor(...gold);doc.line(19,276,w-19,276);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...muted);doc.text('Private training record | Verify at smarttaxsolution.site',w/2,281,{align:'center'});
+
  }
  await doc.save((isCert?'Certificate_':'Marksheet_')+String(cert.certificate_number).replace(/[^a-zA-Z0-9_-]/g,'_')+'.pdf',{returnPromise:true});
 }
