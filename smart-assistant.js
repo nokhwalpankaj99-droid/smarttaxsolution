@@ -1,4 +1,4 @@
-/* Smart Tax Solution — local, source-linked public help assistant. */
+/* Smart Tax Solution — website help + opt-in, server-protected OpenAI mode. */
 (() => {
   'use strict';
   const TOPICS = [
@@ -536,6 +536,7 @@
   const root = host.attachShadow({mode:'open'});
   const style = document.createElement('style');
   style.textContent = ':host{all:initial;display:block;font:15px/1.5 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;color:#182e44;--navy:#0b315e;--green:#13703b;--line:#dce6ed;--muted:#526579}*{box-sizing:border-box}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #159b45;outline-offset:2px}a{color:#0b4b91;text-decoration:underline;text-underline-offset:2px}button[hidden],section[hidden]{display:none!important}.launch{position:fixed;z-index:2147483000;right:18px;bottom:88px;display:flex;align-items:center;gap:9px;border:0;border-radius:40px;padding:12px 17px;box-shadow:0 6px 25px #0b315e40;background:var(--navy);color:#fff;font-weight:750}.launch span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#e7f7e9;color:var(--green);font-size:18px}.panel{position:fixed;z-index:2147483001;right:18px;bottom:18px;width:min(430px,calc(100vw - 36px));height:min(670px,calc(100dvh - 36px));overflow:hidden;border:1px solid var(--line);border-radius:21px;background:#fff;box-shadow:0 14px 55px #0b315e36;display:flex;flex-direction:column}.panel.full{position:relative;right:auto;bottom:auto;width:100%;height:min(730px,calc(100dvh - 80px));min-height:480px;border-radius:18px;z-index:auto;box-shadow:0 10px 30px #0b315e12}.head{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:15px 16px}.mark{width:39px;height:39px;display:grid;place-items:center;background:white;color:var(--green);border-radius:11px;font-size:22px}.headtext{min-width:0;flex:1}.head strong{font-size:16px;display:block}.head small{display:block;color:#bcd5e8;font-size:12px}.close{background:transparent;border:1px solid #ffffff65;color:white;border-radius:8px;width:36px;height:36px;font-size:23px;line-height:1}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 15px;border-bottom:1px solid var(--line);background:#f9fbfd}.toolbar select,.toolbar button{background:white;color:var(--navy);padding:6px 9px;border-radius:7px;border:1px solid #c7d5df;font-size:12px}.toolbar a{font-size:12px}.messages{flex:1;min-height:0;overflow-y:auto;padding:15px;background:#f4f8fa;scroll-behavior:smooth}.message{margin:0 0 13px;color:#182e44;max-width:100%;overflow-wrap:anywhere}.message.user{display:flex;justify-content:flex-end}.bubble{border:1px solid var(--line);border-radius:13px 13px 13px 3px;background:#fff;padding:12px 13px;white-space:pre-line;font-size:14px}.user .bubble{background:var(--navy);color:#fff;border:0;border-radius:13px 13px 3px 13px;max-width:90%}.bubble strong{display:block;color:var(--navy);margin-bottom:6px}.links{display:grid;gap:5px;margin:9px 0 0}.links a{font-weight:650;font-size:13px}.suggestions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}.suggestions button{border:1px solid #b9d3c3;background:#eff8f1;color:#16643a;border-radius:20px;padding:7px 10px;font-size:12px;font-weight:650}.privacy{margin:0;padding:7px 13px;background:#fff9e9;color:#6c4c12;border-top:1px solid #efdfbb;font-size:11px}.compose{display:flex;gap:8px;padding:12px;background:#fff;border-top:1px solid var(--line)}.compose input{flex:1;min-width:0;border:1px solid #a9bdcd;background:white;color:#182e44;border-radius:9px;padding:10px;font-size:16px}.compose button{background:var(--green);border:none;color:#fff;border-radius:9px;padding:0 15px;font-weight:750}.compose button:disabled{opacity:.5;cursor:not-allowed}.footer{padding:0 14px 10px;background:white;color:var(--muted);font-size:11px}.footer a{font-size:11px}.note{font-size:11px;color:var(--muted);margin-top:8px}.updates{display:grid;gap:8px;margin-top:8px}.update{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px}.update b{display:block;color:var(--navy)}.update a{display:block;margin-top:4px}@media(max-width:480px){.panel:not(.full){inset:auto 6px 6px;width:calc(100vw - 12px);height:min(700px,calc(100dvh - 12px));border-radius:15px}.launch{right:12px;bottom:84px;padding:10px 13px}.panel.full{height:75dvh;min-height:460px}.toolbar{padding:8px 10px}.head{padding:12px}.messages{padding:11px}}@media(prefers-reduced-motion:reduce){.messages{scroll-behavior:auto}}';
+  style.textContent += '.ai-mode{padding:10px 13px;border-bottom:1px solid var(--line);background:#eef6f8;display:flex;gap:9px;align-items:center;justify-content:space-between}.ai-mode button{border:1px solid #9cb5c5;background:white;color:var(--navy);border-radius:8px;padding:7px 10px;font-weight:700;font-size:12px;flex:none}.ai-mode button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}.ai-mode button:disabled{opacity:.65;cursor:not-allowed}.ai-mode p{margin:0;font-size:11px;line-height:1.35;color:var(--muted);flex:1}.ai-mode button:focus-visible{outline:3px solid #159b45;outline-offset:2px}';
   root.append(style);
   const make = (tag, cls, text) => {
     const el = document.createElement(tag);
@@ -545,12 +546,13 @@
   };
   const launch = make('button','launch');
   launch.type = 'button'; launch.setAttribute('aria-expanded','false'); launch.setAttribute('aria-controls','sts-chat-panel');
-  launch.append(make('span','','✦'),document.createTextNode('Smart Assistant'));
+  launch.append(make('span','','✦'),document.createTextNode('Smart Tax AI'));
   const panel = make('section','panel'+(full?' full':''));
   panel.id='sts-chat-panel'; panel.setAttribute('role','region'); panel.setAttribute('aria-label','Smart Tax Solution help chat');
   panel.hidden = !full;
   const header = make('header','head'), mark=make('div','mark','✦'), ht=make('div','headtext');
-  ht.append(make('strong','','Smart Tax Assistant'),make('small','','Website knowledge • Hindi / English'));
+  const subtitle=make('small','','Website guidance • Hindi / English');
+  ht.append(make('strong','','Smart Tax AI'),subtitle);
   header.append(mark,ht);
   const close = make('button','close','×'); close.type='button'; close.setAttribute('aria-label','Close assistant');
   if(!full) header.append(close);
@@ -561,15 +563,61 @@
   const reset=make('button','','New chat'); reset.type='button';
   toolbar.append(lang,reset);
   if(!full){const a=make('a','','Full screen');a.href='/smart-assistant.html';toolbar.append(a);}
+  const modebar=make('div','ai-mode'), modeButton=make('button','','Use OpenAI');
+  modeButton.type='button';modeButton.disabled=true;modeButton.setAttribute('aria-pressed','false');
+  const modeStatus=make('p','','AI connection will be checked when opened.');modeStatus.setAttribute('role','status');
+  modebar.append(modeStatus,modeButton);
   const messages=make('div','messages');messages.setAttribute('role','log');messages.setAttribute('aria-live','polite');messages.setAttribute('aria-relevant','additions');
   const privacy=make('p','privacy','कृपया PAN, Aadhaar, OTP, passwords या निजी दस्तावेज न भेजें। इस हेल्प चैट का प्रश्न आपके ब्राउज़र में ही रहता है।');
   const form=make('form','compose'); const input=make('input');input.type='text';input.maxLength=350;input.placeholder='अपना सवाल पूछें…';input.autocomplete='off';input.setAttribute('aria-label','Ask a question');input.required=true;
   const send=make('button','','Send');send.type='submit';form.append(input,send);
-  const foot=make('div','footer','Website guidance, not live generative AI or personal tax advice. ');
+  const foot=make('div','footer');const footText=document.createTextNode('Website guidance, not personal tax advice. ');foot.append(footText);
   const support=make('a','','Contact our team');support.href='/contact.html';foot.append(support);
-  panel.append(header,toolbar,messages,privacy,form,foot);
+  panel.append(header,toolbar,modebar,messages,privacy,form,foot);
   if(!full) root.append(launch);root.append(panel);
-  let version=0,busy=false,lastTopic=null;
+  let version=0,busy=false,lastTopic=null,aiMode=false,aiReady=false,checked=false,checking=false,aiHistory=[],controller=null;
+  const gateway='https://jbjergbqjokxxcvntimk.supabase.co/functions/v1/smart-tax-ai';
+  const publishable='sb_publishable_wOwWiLuundz06ABsksvrbQ_2oXiV_5k';
+  const strictPrivate=q=>sensitive(q)||/\b(?:\d[\s-]?){10,19}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}|\b(?:otp|password|passcode|pin|api[_ ]?key)\s*[:=]\s*\S+/i.test(q);
+  async function checkAi(){
+    if(checking||checked)return;checking=true;modeStatus.textContent='Checking OpenAI connection…';
+    try{const r=await fetch(gateway,{method:'GET',headers:{apikey:publishable},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(7000)});
+      if(!r.ok)throw Error();const d=await r.json();aiReady=d.ready===true;checked=aiReady;
+      modeStatus.textContent=aiReady?'AI available. Clicking Use OpenAI sends your questions and recent AI replies to OpenAI.':'OpenAI setup pending • Free website help is available.';
+    }catch{aiReady=false;modeStatus.textContent='AI connection unavailable • Free website help is available.';}
+    finally{modeButton.disabled=!aiReady;checking=false;}
+  }
+  function setAi(on){
+    aiMode=on;modeButton.setAttribute('aria-pressed',String(on));modeButton.textContent=on?'Website help':'Use OpenAI';
+    subtitle.textContent=on?'Powered by OpenAI • Hindi / English':'Website guidance • Hindi / English';
+    modeStatus.textContent=on?'AI mode active. Your question and recent AI replies are sent to OpenAI.':'AI available. Clicking Use OpenAI sends your questions and recent AI replies to OpenAI.';
+    input.maxLength=on?600:350;
+    privacy.textContent=on?'AI mode: अपना PAN, Aadhaar, phone, email, OTP, passwords या निजी दस्तावेज न भेजें। सवाल और सीमित पिछली चैट OpenAI API को भेजे जाते हैं।':'कृपया PAN, Aadhaar, OTP, passwords या निजी दस्तावेज न भेजें। वेबसाइट हेल्प चैट का प्रश्न आपके ब्राउज़र में ही रहता है।';
+    footText.textContent=on?'AI may make mistakes. Verify tax and legal details from official sources. ':'Website guidance, not personal tax advice. ';
+  }
+  modeButton.addEventListener('click',()=>{if(!busy&&aiReady){setAi(!aiMode);if(!aiMode)aiHistory=[];input.focus();}});
+  const safeAIlinks=links=>Array.isArray(links)?links.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&typeof x[1]==='string'&&((x[1].startsWith('/')&&!x[1].startsWith('//'))||sourceUrl(x[1])||/^https:\/\/(?:www\.)?(?:youtube\.com|wa\.me|udyamregistration\.gov\.in)\//i.test(x[1]))).slice(0,4):[];
+  async function generated(q,l,current) {
+    busy=true;send.disabled=true;modeButton.disabled=true;
+    const waiting=output(l==='hi'?'Smart Tax AI सोच रहा है…':'Smart Tax AI is thinking…','');
+    const active=new AbortController();controller=active;
+    const timer=setTimeout(()=>active.abort(),52000);
+    try{
+      const r=await fetch(gateway,{method:'POST',headers:{'Content-Type':'application/json',apikey:publishable},credentials:'omit',cache:'no-store',signal:active.signal,
+        body:JSON.stringify({question:q,language:l,consent:true,history:aiHistory.slice(-4).map(h=>({role:h.role,content:h.content.slice(0,500)}))})});
+      const data=await r.json();
+      if(current!==version)return;
+      waiting.parentElement.remove();
+      if(!r.ok||typeof data.answer!=='string'){
+        const quota=data.error==='quota',privateError=data.error==='privacy';
+        output(l==='hi'?'AI जवाब उपलब्ध नहीं':'AI answer unavailable',privateError?(l==='hi'?'पहचान या निजी जानकारी हटाकर नया सवाल पूछें।':'Remove personal information and try again.'):quota?(l==='hi'?'AI की उपयोग सीमा पूरी हो गई है। Website help पर वापस जा सकते हैं।':'AI usage limit reached. Switch to website help.'):l==='hi'?'AI अभी उपलब्ध नहीं है। Website help पर वापस जाकर जानकारी प्राप्त करें।':'AI is temporarily unavailable. Switch to website help for public guidance.',[['Contact team','/contact.html']]);return;
+      }
+      output('Smart Tax AI',data.answer,safeAIlinks(data.links));
+      aiHistory.push({role:'user',content:q},{role:'assistant',content:data.answer.slice(0,500)});
+      aiHistory=aiHistory.slice(-4);
+    }catch{if(current===version){waiting.parentElement.remove();output(l==='hi'?'AI कनेक्शन उपलब्ध नहीं':'AI connection unavailable',l==='hi'?'कुछ देर बाद फिर कोशिश करें या Website help चुनें।':'Please try again later or choose website help.');}}
+    finally{clearTimeout(timer);if(current===version){busy=false;send.disabled=false;modeButton.disabled=!aiReady;controller=null;}}
+  }
   function language(q='') {if(lang.value!=='auto')return lang.value;return /[\u0900-\u097f]|\b(kya|kaise|kitna|karo|batao|hai|chahiye|karna|ka|ki|ke|mein|mai|mera|mujhe)\b/i.test(q)?'hi':'en';}
   function scroll(){messages.scrollTop=messages.scrollHeight;}
   function addUser(q){const row=make('div','message user');row.append(make('div','bubble',q));messages.append(row);scroll();}
@@ -599,9 +647,9 @@
     return block;
   }
   async function ask(raw,shown=raw){
-    if(busy)return;const q=String(raw).trim().slice(0,350);if(!q)return;const l=language(shown);input.value='';
-    if(sensitive(q)){output(l==='hi'?'निजी जानकारी हटाएँ':'Remove private identifiers',l==='hi'?'कृपया PAN, GSTIN या Aadhaar जैसी निजी पहचान संख्या हटाकर सवाल पूछें।':'Please remove PAN, GSTIN or Aadhaar-like identifiers and ask again.');return;}
-    addUser(shown);const current=version;const ranked=match(q);let chosen=ranked[0]?.t;
+    if(busy)return;const q=String(raw).trim().slice(0,aiMode?600:350);if(!q)return;const l=language(shown);input.value='';
+    if(aiMode?strictPrivate(q):sensitive(q)){output(l==='hi'?'निजी जानकारी हटाएँ':'Remove private identifiers',l==='hi'?'कृपया PAN, GSTIN या Aadhaar जैसी निजी पहचान संख्या हटाकर सवाल पूछें।':'Please remove PAN, GSTIN or Aadhaar-like identifiers and ask again.');return;}
+    addUser(String(shown).slice(0,aiMode?600:350));const current=version;if(aiMode){await generated(q,l,current);return;}const ranked=match(q);let chosen=ranked[0]?.t;
     if(!chosen && lastTopic && /^(documents?|process|how|kaise|details|more|fees?|kitna|दस्तावेज|कैसे|फीस|और बताओ)$/i.test(q)) chosen=lastTopic;
     if(!chosen){output(l==='hi'?'मैं इस सवाल को ठीक से नहीं पहचान पाया।':'I could not match this question.',l==='hi'?'GST, ITR, कोर्स, एडमिशन, प्रमाणपत्र, EMI या भर्ती जैसा विषय लिखें। जटिल या व्यक्तिगत सवाल के लिए हमारी टीम से संपर्क करें।':'Try naming a topic such as GST, ITR, courses, certificates, EMI or recruitment. For complex or case-specific questions, contact our team.',[['Contact / WhatsApp','/contact.html']],suggestions(l));return;}
     lastTopic=chosen;
@@ -614,11 +662,11 @@
     output(l==='hi'?chosen[2]:chosen[1],l==='hi'?chosen[5]:chosen[4],chosen[6]);
   }
   form.addEventListener('submit',e=>{e.preventDefault();ask(input.value);});
-  reset.addEventListener('click',()=>{version++;busy=false;send.disabled=false;lastTopic=null;messages.replaceChildren();greet();input.focus();});
+  reset.addEventListener('click',()=>{version++;if(controller)controller.abort();controller=null;busy=false;send.disabled=false;modeButton.disabled=!aiReady;lastTopic=null;aiHistory=[];messages.replaceChildren();greet();input.focus();});
   lang.addEventListener('change',()=>{input.placeholder=language()==='hi'?'अपना सवाल पूछें…':'Ask a question…';});
-  function open(){launch.hidden=true;launch.setAttribute('aria-expanded','true');panel.hidden=false;input.focus();}
+  function open(){launch.hidden=true;launch.setAttribute('aria-expanded','true');panel.hidden=false;checkAi();input.focus();}
   function hide(){panel.hidden=true;launch.hidden=false;launch.setAttribute('aria-expanded','false');launch.focus();}
   launch.addEventListener('click',open);close.addEventListener('click',hide);
   root.addEventListener('keydown',e=>{if(e.key==='Escape'&&!full&&!panel.hidden)hide();});
-  greet();
+  greet();if(full)checkAi();
 })();
