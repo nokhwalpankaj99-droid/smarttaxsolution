@@ -253,8 +253,8 @@
     "Course fees & payment",
     "कोर्स फीस और भुगतान",
     "course fee|course fees|student fee|gst course fee|accounting course fee|income tax course fee|combo fee|course price|course payment|fees kitni|फीस|कोर्स फीस|payment utr|student payment",
-    "The Student Portal lists GST ₹999, Income Tax ₹999, GST + Income Tax combo ₹1,499 and Complete Accounting ₹1,999. Check the current portal price before payment. Student payments are subject to administrator verification; this assistant cannot confirm or collect payments.",
-    "Student Portal में GST ₹999, Income Tax ₹999, GST + Income Tax कॉम्बो ₹1,499 और Complete Accounting ₹1,999 की फीस दिखाई गई है। भुगतान से पहले वर्तमान फीस की पुष्टि करें। विद्यार्थी का भुगतान एडमिन सत्यापन के बाद ही मंजूर होता है। यह चैट भुगतान नहीं लेती।",
+    "The website lists GST ₹999, Income Tax ₹999 and Complete Accounting ₹1,999. For the GST + Income Tax combo, the homepage shows ₹1,999 while the Student Portal shows ₹1,499. Please confirm the correct current fee with the team before payment. Student payments are subject to administrator verification; this assistant cannot confirm or collect payments.",
+    "वेबसाइट पर GST ₹999, Income Tax ₹999 और Complete Accounting ₹1,999 दिख रहे हैं। GST + Income Tax कॉम्बो की फीस होमपेज पर ₹1,999 और Student Portal में ₹1,499 है। भुगतान से पहले टीम से सही वर्तमान फीस की पुष्टि करें। विद्यार्थी का भुगतान एडमिन सत्यापन के बाद ही मंजूर होता है। यह चैट भुगतान नहीं लेती।",
     [
       [
         "Current course fees",
