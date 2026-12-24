@@ -1,6 +1,38 @@
 {
-  "checkedDate": "2026-12-17",
+  "checkedDate": "2026-12-24",
   "items": [
+    {
+      "category": "Income Tax",
+      "date": "2026-12-14",
+      "title": "CBDT Notification 167/2026 — Forms 173C and 173D",
+      "summary": "New Rules 281C and 281D prescribe annual electronic reporting for foreign companies claiming the specified exemption and for specified data centres.",
+      "source": "Income Tax Department",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-no-167-2026.pdf"
+    },
+    {
+      "category": "Income Tax",
+      "date": "2026-12-04",
+      "title": "CBDT Notification 163/2026 — Small savings information sharing",
+      "summary": "Designates the Joint Secretary (Budget) to receive information for review of PPF and Sukanya Samriddhi accounts. This is an information-sharing measure.",
+      "source": "Income Tax Department",
+      "url": "https://www.incometax.gov.in/iec/foportal/latest-news/12008"
+    },
+    {
+      "category": "Income Tax",
+      "date": "2026-12-04",
+      "title": "CBDT Notification 162/2026 — Double taxation relief transition",
+      "summary": "Extends Rule 75 verification of non-resident status to claims under section 90 of the 1961 Act for AY 2026-27 and earlier years.",
+      "source": "Income Tax Department",
+      "url": "https://www.incometax.gov.in/iec/foportal/latest-news/12007"
+    },
+    {
+      "category": "Income Tax",
+      "date": "2026-12-04",
+      "title": "CBDT Notification 161/2026 — Rule 75 and Forms 41 and 41A",
+      "summary": "Revises documentation and disclosures for non-residents claiming double taxation relief under section 159 of the 2025 Act.",
+      "source": "Income Tax Department",
+      "url": "https://www.incometax.gov.in/iec/foportal/latest-news/12006"
+    },
     {
       "category": "GST",
       "date": "2026-11-25",
