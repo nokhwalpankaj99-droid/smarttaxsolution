@@ -10,14 +10,87 @@ const returnToStudent=location.origin+location.pathname;
  const expiredVerification=incomingAuthCode==='otp_expired'||incomingAuthCode==='email_link_expired';
  const db=window.supabase.createClient(url,key);
 let currentUser=null,profile=null,attempts=[],certificates=[];
-let portalIdleDeadline=0,portalWarningDeadline=0,portalTickTimer=null,portalWarningOpen=false;
+// Absolute, per-auth-session deadline: activity and token refresh do not extend it.
+const PORTAL_DURATION=10*60*1000,PORTAL_WARNING=2*60*1000;
+let portalDeadline=0,portalTickTimer=null,portalWarningOpen=false,portalSessionKey='',portalSigningOut=false,portalPreviousFocus=null;
 function formatSessionTime(seconds){const s=Math.max(0,Math.ceil(seconds));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
-function hideSessionWarning(){portalWarningOpen=false;$('sessionWarning')?.classList.remove('show');portalWarningDeadline=0;}
-function finishPortalLogout(){hideSessionWarning();clearInterval(portalTickTimer);portalTickTimer=null;portalIdleDeadline=0;db.auth.signOut().finally(()=>{currentUser=null;location.replace('student.html?message='+encodeURIComponent('You have been logged out.'));});}
-function showSessionWarning(){finishPortalLogout();}
-function updateSessionTimer(){if(!currentUser)return;const left=Math.max(0,(portalIdleDeadline-Date.now())/1000);$('sessionTimer').textContent='Auto logout in '+formatSessionTime(left);if(left<=0)finishPortalLogout();}
-function resetPortalIdle(){if(!currentUser)return;portalIdleDeadline=Date.now()+10*60*1000;$('sessionTimer').textContent='Auto logout in 10:00';if(!portalTickTimer)portalTickTimer=setInterval(updateSessionTimer,1000);}
-['pointerdown','keydown','mousemove','touchstart','scroll'].forEach(ev=>document.addEventListener(ev,()=>{if(currentUser)resetPortalIdle();},{passive:true}));
+function sessionKey(session){
+ let id='';
+ try{const part=session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');id=JSON.parse(atob(part.padEnd(Math.ceil(part.length/4)*4,'='))).session_id||'';}catch(_){}
+ return 'sts.student.deadline.v2:'+session.user.id+':'+(id||'session');
+}
+function readPortalDeadline(){try{const raw=localStorage.getItem(portalSessionKey);if(raw===null)return null;const n=Number(raw);return Number.isFinite(n)&&n>=0?n:0;}catch(_){return null;}}
+function writePortalDeadline(value){portalDeadline=value;try{localStorage.setItem(portalSessionKey,String(value));}catch(_){} }
+function hideSessionWarning(){
+ if(!portalWarningOpen)return;
+ portalWarningOpen=false;$('sessionWarning').classList.remove('show');$('sessionWarning').setAttribute('aria-hidden','true');
+ $('dashboardView').inert=false;$('portalHeader').inert=false;$('portalSupport').inert=false;
+ if(portalPreviousFocus?.isConnected)portalPreviousFocus.focus({preventScroll:true});
+ portalPreviousFocus=null;
+}
+function stopPortalClock(){clearInterval(portalTickTimer);portalTickTimer=null;hideSessionWarning();$('sessionTimer').classList.add('hide');portalDeadline=0;portalSessionKey='';}
+function finishPortalLogout(reason='You have been signed out securely.'){
+ if(portalSigningOut)return;
+ portalSigningOut=true;
+ if(typeof reason!=='string')reason='You have been signed out securely.';
+ if(portalSessionKey)writePortalDeadline(0);
+ stopPortalClock();currentUser=null;profile=null;attempts=[];certificates=[];
+ $('dashboardView').classList.add('hide');$('authView').classList.add('hide');$('logoutPending').classList.remove('hide');
+ // Local scope avoids revoking sessions on other devices. The expired marker
+ // also blocks this dashboard on reload if sign-out could not reach the server.
+ let timer;
+ Promise.race([Promise.resolve().then(()=>db.auth.signOut({scope:'local'})),new Promise(resolve=>{timer=setTimeout(()=>resolve({error:true}),5000);})])
+ .then(r=>{if(r?.error)reason='Your portal session ended. Please sign in again.';},()=>{reason='Your portal session ended. Please sign in again.';})
+ .finally(()=>{clearTimeout(timer);location.replace('student.html?message='+encodeURIComponent(reason));});
+}
+function showSessionWarning(){
+ if(portalWarningOpen)return;
+ portalPreviousFocus=document.activeElement;portalWarningOpen=true;
+ $('sessionWarning').classList.add('show');$('sessionWarning').setAttribute('aria-hidden','false');
+ $('dashboardView').inert=true;$('portalHeader').inert=true;$('portalSupport').inert=true;
+ $('sessionContinueBtn').focus({preventScroll:true});
+}
+function updateSessionTimer(){
+ if(!currentUser||!portalSessionKey||portalSigningOut)return;
+ const saved=readPortalDeadline();
+ if(saved!==null)portalDeadline=saved;
+ const left=Math.max(0,portalDeadline-Date.now()),remaining=formatSessionTime(left/1000);
+ $('sessionRemaining').textContent=remaining;
+ $('sessionTimer').classList.toggle('urgent',left<=PORTAL_WARNING);
+ $('sessionTimer').style.setProperty('--remaining',Math.min(100,left/PORTAL_DURATION*100)+'%');
+ $('sessionCountdown').textContent=remaining;
+ if(left<=0){finishPortalLogout('Your 10-minute session has expired. Please sign in again.');return;}
+ if(left<=PORTAL_WARNING)showSessionWarning();else hideSessionWarning();
+}
+function startPortalSession(session){
+ if(portalSigningOut||!session?.user)return false;
+ const nextKey=sessionKey(session);
+ if(nextKey!==portalSessionKey){
+  stopPortalClock();portalSessionKey=nextKey;
+  const saved=readPortalDeadline();
+  if(saved===null)writePortalDeadline(Date.now()+PORTAL_DURATION);else portalDeadline=saved;
+ }
+ currentUser=session.user;$('sessionTimer').classList.remove('hide');updateSessionTimer();
+ if(portalSigningOut)return false;
+ if(!portalTickTimer)portalTickTimer=setInterval(updateSessionTimer,250);
+ return true;
+}
+function continuePortalSession(){
+ if(!currentUser||portalSigningOut||!portalSessionKey)return;
+ // Do not revive a session which already expired in a background tab.
+ updateSessionTimer();if(portalSigningOut)return;
+ writePortalDeadline(Date.now()+PORTAL_DURATION);updateSessionTimer();
+}
+window.addEventListener('storage',e=>{if(e.key===portalSessionKey)updateSessionTimer();});
+window.addEventListener('focus',updateSessionTimer);
+window.addEventListener('pageshow',updateSessionTimer);
+document.addEventListener('visibilitychange',updateSessionTimer);
+document.addEventListener('keydown',e=>{
+ if(!portalWarningOpen||e.key!=='Tab')return;
+ const first=$('sessionLogoutBtn'),last=$('sessionContinueBtn');
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 function status(msg){$('auth-status').textContent=msg||'';}
  function authErrorText(e,action){
   const code=String(e?.code||'').toLowerCase(),message=String(e?.message||'').toLowerCase();
@@ -38,8 +111,8 @@ function status(msg){$('auth-status').textContent=msg||'';}
  function emailRequestReady(){if(Date.now()<emailRequestUntil){status('कृपया नया email अनुरोध भेजने से पहले '+Math.ceil((emailRequestUntil-Date.now())/1000)+' सेकंड रुकें।');return false;}return true;}
  function validEmail(input){return !!input.value.trim()&&input.checkValidity();}
  function showConfirmationGuidance(email){showAuth('login');$('auth-email').value=email;$('auth-password').value='';status('यदि registration स्वीकार हुआ है, सबसे नया verification email खोलें। Spam/Junk भी देखें। Email न मिले तो 60 सेकंड रुककर Resend Verification Email चुनें।');}
-function showAuth(mode='login'){ $('authView').classList.remove('hide');$('dashboardView').classList.add('hide');$('loginFields').classList.toggle('hide',mode!=='login');$('registerFields').classList.toggle('hide',mode!=='register');$('resetFields').classList.toggle('hide',mode!=='reset');$('authTitle').textContent=mode==='register'?'Create Student Account':mode==='reset'?'Reset Password':'Student Login';$('authSubtitle').textContent=mode==='register'?'Create your secure account to access courses and exams.':mode==='reset'?'We will email you a secure password reset link.':'Enter your registered email and password.';status('');}
-function view(name){['overview','profile','exams','certificates'].forEach(v=>$('view-'+v).classList.toggle('hide',v!==name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));}
+function showAuth(mode='login'){ $('authView').classList.remove('hide');$('dashboardView').classList.add('hide');$('sessionTimer').classList.add('hide');$('loginFields').classList.toggle('hide',mode!=='login');$('registerFields').classList.toggle('hide',mode!=='register');$('resetFields').classList.toggle('hide',mode!=='reset');$('authTitle').textContent=mode==='register'?'Create Student Account':mode==='reset'?'Reset Password':'Student Login';$('authSubtitle').textContent=mode==='register'?'Create your secure account to access courses and exams.':mode==='reset'?'We will email you a secure password reset link.':'Enter your registered email and password.';status('');}
+function view(name){['overview','profile','exams','certificates'].forEach(v=>$('view-'+v).classList.toggle('hide',v!==name));document.querySelectorAll('[data-view]').forEach(b=>{const active=b.dataset.view===name;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
 function setExamLinks(){const g=$('gstCount').value,t=$('itCount').value,a=$('accountingCount')?.value||'50';$('gstExam').href='exam.html?course=gst&count='+g;$('itExam').href='exam.html?course=income-tax&count='+t;if($('accountingExam'))$('accountingExam').href='exam.html?course=complete-accounting&count='+a;}
 // Only display server-recorded breakdowns whose sums match the assessment record.
 // Historical attempts with no breakdown retain their actual total marks.
@@ -59,12 +132,15 @@ function subjectSummary(a){
  return rows?'<details style="margin-top:6px"><summary>Subject-wise marks</summary><ul style="padding-left:18px">'+rows.map(r=>'<li>'+esc(r.subject)+': '+esc(r.marks)+' / '+esc(r.max_marks)+'</li>').join('')+'</ul></details>':'<small class="muted">Subject detail not recorded</small>';
 }
 async function loadDashboard(user){
- currentUser=user;$('authView').classList.add('hide');$('dashboardView').classList.remove('hide');$('studentEmail').textContent=user.email||'';view('overview');
+ if(portalSigningOut||currentUser?.id!==user.id)return;$('authView').classList.add('hide');$('dashboardView').classList.remove('hide');$('studentEmail').textContent=user.email||'';view('overview');
  let p=await db.from('profiles').select('id,full_name,phone,father_name,mother_name,address,role,created_at').eq('id',user.id).maybeSingle();
+ if(portalSigningOut||currentUser?.id!==user.id)return;
  profile=p.data||{id:user.id,full_name:user.user_metadata?.full_name||'',phone:user.user_metadata?.phone||'',father_name:'',mother_name:'',address:'',role:'student'};
  $('welcomeName').textContent='Welcome, '+(profile.full_name||'Student');$('profileName').value=profile.full_name||'';$('profilePhone').value=profile.phone||'';$('profileFather').value=profile.father_name||'';$('profileMother').value=profile.mother_name||'';$('profileAddress').value=profile.address||'';$('profileEmail').value=user.email||'';
  const a=await db.from('exam_attempts').select('id,course_id,question_count,score,percentage,passed,subject_results,submitted_at,courses(title,slug)').eq('student_id',user.id).order('submitted_at',{ascending:false}).limit(100);
+ if(portalSigningOut||currentUser?.id!==user.id)return;
  attempts=a.data||[];const c=await db.from('certificates').select('id,certificate_number,issued_at,revoked_at,attempt_id,exam_attempts(question_count,score,percentage,passed,subject_results,courses(title,slug))').eq('student_id',user.id).order('issued_at',{ascending:false});
+ if(portalSigningOut||currentUser?.id!==user.id)return;
  certificates=c.data||[];
  $('attemptCount').textContent=a.error?'—':String(attempts.length);$('certCount').textContent=c.error?'—':String(certificates.filter(x=>!x.revoked_at).length);
  $('averageScore').textContent=attempts.length?Math.round(attempts.reduce((n,x)=>n+Number(x.percentage||0),0)/attempts.length)+'%':'—';
@@ -81,9 +157,9 @@ async function loadDashboard(user){
  if(a.error||c.error) console.warn('Student records could not be fully loaded',a.error||c.error);
 }
 $('certificateLookupForm').addEventListener('submit',async e=>{e.preventDefault();const out=$('certificateLookupStatus'),button=$('certificateLookupButton');if(!currentUser)return;button.disabled=true;out.textContent='Checking certificate…';try{const number=$('certificateLookup').value.trim();if(!number){out.textContent='Please enter a certificate number.';return;}const {data,error}=await db.from('certificates').select('id,certificate_number,issued_at,revoked_at,attempt_id,exam_attempts(question_count,score,percentage,passed,subject_results,courses(title,slug))').eq('student_id',currentUser.id).eq('certificate_number',number).maybeSingle();if(error)throw error;if(!data||data.revoked_at||!data.exam_attempts?.passed){out.textContent='No valid certificate with this number belongs to your account.';return;}await downloadDocument(data,'certificate');out.textContent='Certificate PDF download started.';}catch(e){console.error('Certificate download failed',e);out.textContent=e.message||'Unable to download. Please try again or contact support.';}finally{button.disabled=false;}});
- $('loginBtn').addEventListener('click',async()=>{const email=$('auth-email').value.trim(),password=$('auth-password').value;if(!validEmail($('auth-email'))||!password){status('Enter your registered email and password.');return;}const b=$('loginBtn');if(b.disabled)return;b.disabled=true;status('Signing in…');try{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;await loadDashboard(r.data.user);}catch(e){status(authErrorText(e,'login'));}finally{b.disabled=false;}});
+ $('loginBtn').addEventListener('click',async()=>{const email=$('auth-email').value.trim(),password=$('auth-password').value;if(!validEmail($('auth-email'))||!password){status('Enter your registered email and password.');return;}const b=$('loginBtn');if(b.disabled)return;b.disabled=true;status('Signing in…');try{const r=await db.auth.signInWithPassword({email,password});if(r.error)throw r.error;await adoptSession(r.data.session);}catch(e){status(authErrorText(e,'login'));}finally{b.disabled=false;}});
  $('resendConfirmationBtn').addEventListener('click',async()=>{const input=$('auth-email'),email=input.value.trim(),b=$('resendConfirmationBtn');if(!validEmail(input)){status('ऊपर अपना सही registered email भरें।');input.focus();return;}if(b.disabled||!emailRequestReady())return;b.disabled=true;restrictEmailRequest();status('Verification email request भेज रहे हैं…');try{const r=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:returnToStudent}});if(r.error)throw r.error;status('यदि यह account verification के लिए पात्र है, नया email भेजा जाएगा। Inbox और Spam/Junk देखें; केवल सबसे नया link खोलें।');}catch(e){status(authErrorText(e,'resend'));}finally{b.disabled=false;}});
- $('registerBtn').addEventListener('click',async()=>{const name=$('auth-name').value.trim(),father=$('auth-father').value.trim(),mother=$('auth-mother').value.trim(),address=$('auth-address').value.trim(),phone=$('auth-phone').value.trim(),email=$('reg-email').value.trim(),password=$('reg-password').value;if(!name||!father||!mother||!address||!phone||!validEmail($('reg-email'))||password.length<8){status('सभी व्यक्तिगत विवरण, सही email और कम से कम 8 अक्षरों का password भरें।');return;}const b=$('registerBtn');if(b.disabled||!emailRequestReady())return; b.disabled=true;restrictEmailRequest();status('Creating account…');try{const r=await db.auth.signUp({email,password,options:{emailRedirectTo:returnToStudent,data:{full_name:name,phone,father_name:father,mother_name:mother,address}}});if(r.error)throw r.error;$('reg-password').value='';if(r.data.session){await loadDashboard(r.data.user);}else{showConfirmationGuidance(email);}}catch(e){$('auth-email').value=email;status(authErrorText(e,'signup'));}finally{b.disabled=false;}});
+ $('registerBtn').addEventListener('click',async()=>{const name=$('auth-name').value.trim(),father=$('auth-father').value.trim(),mother=$('auth-mother').value.trim(),address=$('auth-address').value.trim(),phone=$('auth-phone').value.trim(),email=$('reg-email').value.trim(),password=$('reg-password').value;if(!name||!father||!mother||!address||!phone||!validEmail($('reg-email'))||password.length<8){status('सभी व्यक्तिगत विवरण, सही email और कम से कम 8 अक्षरों का password भरें।');return;}const b=$('registerBtn');if(b.disabled||!emailRequestReady())return; b.disabled=true;restrictEmailRequest();status('Creating account…');try{const r=await db.auth.signUp({email,password,options:{emailRedirectTo:returnToStudent,data:{full_name:name,phone,father_name:father,mother_name:mother,address}}});if(r.error)throw r.error;$('reg-password').value='';if(r.data.session){await adoptSession(r.data.session);}else{showConfirmationGuidance(email);}}catch(e){$('auth-email').value=email;status(authErrorText(e,'signup'));}finally{b.disabled=false;}});
 $('showRegister').addEventListener('click',()=>showAuth('register'));$('showLogin').addEventListener('click',()=>showAuth('login'));$('forgotPassword').addEventListener('click',e=>{e.preventDefault();showAuth('reset');});$('resetBack').addEventListener('click',()=>{passwordRecoveryActive=false;$('resetRequestFields').classList.remove('hide');$('newPasswordFields').classList.add('hide');showAuth('login');});
 let passwordRecoveryActive=false;
  $('resetBtn').addEventListener('click',async()=>{const input=$('reset-email'),email=input.value.trim(),b=$('resetBtn');if(!validEmail(input)){status('Enter your registered email address.');return;}if(b.disabled||!emailRequestReady())return;b.disabled=true;restrictEmailRequest();status('Sending recovery email…');try{const r=await db.auth.resetPasswordForEmail(email,{redirectTo:returnToStudent+'?reset=1'});if(r.error)throw r.error;status('Password reset link sent if this email is registered. Open the latest email on this same browser/device, then set a new password here. Also check Spam/Junk.');}catch(e){status(authErrorText(e,'reset'));}finally{b.disabled=false;}});
@@ -258,12 +334,35 @@ async function downloadDocument(cert,kind){
 
 $('logoutBtn').addEventListener('click',finishPortalLogout);
 $('sessionLogoutBtn').addEventListener('click',finishPortalLogout);
-$('sessionContinueBtn').addEventListener('click',()=>{hideSessionWarning();resetPortalIdle();});
+$('sessionContinueBtn').addEventListener('click',continuePortalSession);
 $('backWebsiteLink').addEventListener('click',e=>{if(currentUser){e.preventDefault();alert('Please click Sign Out / Logout before opening the main website.');}});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));
 $('gstCount').addEventListener('change',setExamLinks);$('itCount').addEventListener('change',setExamLinks);$('accountingCount')?.addEventListener('change',setExamLinks);
 $('saveProfile').addEventListener('click',async()=>{if(!currentUser)return;const full_name=$('profileName').value.trim(),phone=$('profilePhone').value.trim(),father_name=$('profileFather').value.trim(),mother_name=$('profileMother').value.trim(),address=$('profileAddress').value.trim();if(!full_name||!father_name||!mother_name||!address||!phone){$('profileStatus').textContent='Please complete all profile details.';return;}const b=$('saveProfile');b.disabled=true;$('profileStatus').textContent='Saving…';try{const r=await db.from('profiles').update({full_name,phone,father_name,mother_name,address}).eq('id',currentUser.id);if(r.error)throw r.error;profile={...profile,full_name,phone,father_name,mother_name,address};$('welcomeName').textContent='Welcome, '+full_name;$('profileStatus').textContent='Profile updated successfully.';}catch(e){$('profileStatus').textContent='Could not save profile: '+(e.message||'Please try again.');}finally{b.disabled=false;}});
 $('changePassword').addEventListener('click',async()=>{if(!currentUser?.email)return;try{const r=await db.auth.resetPasswordForEmail(currentUser.email,{redirectTo:location.origin+location.pathname+'?reset=1'});if(r.error)throw r.error;$('profileStatus').textContent='If eligible, a password reset link has been emailed to your registered address.';}catch(e){$('profileStatus').textContent=e.message||'Unable to request password reset.';}});
-db.auth.onAuthStateChange((event,session)=>{setTimeout(async()=>{if(event==='PASSWORD_RECOVERY'){passwordRecoveryActive=true;showPasswordUpdate();return;}if(event==='SIGNED_IN'&&passwordRecoveryActive){showPasswordUpdate();return;}if(session?.user){if(!currentUser||currentUser.id!==session.user.id)await loadDashboard(session.user);resetPortalIdle();}else if(event!=='INITIAL_SESSION'){clearInterval(portalTickTimer);portalTickTimer=null;portalIdleDeadline=0;hideSessionWarning();currentUser=null;showAuth('login');}},0);});
-(async()=>{setExamLinks();const {data}=await db.auth.getSession();if(data.session?.user){if(!currentUser||currentUser.id!==data.session.user.id)await loadDashboard(data.session.user);resetPortalIdle();}else{showAuth('login');if(expiredVerification)status('Verification link की अवधि समाप्त हो गई है। अपना registered email भरें और Resend Verification Email दबाएँ।');}if(new URLSearchParams(location.search).get('reset')==='1'){showAuth('reset');status('Checking your password recovery link… If the link is valid, the new password form will appear.');}})();
+async function adoptSession(session){
+ if(!session?.user||portalSigningOut||passwordRecoveryActive)return;
+ const wasActive=currentUser?.id===session.user.id&&portalSessionKey===sessionKey(session)&&!$('dashboardView').classList.contains('hide');
+ if(!startPortalSession(session))return;
+ if(!wasActive)await loadDashboard(session.user);
+}
+function showLoginMessage(){
+ const msg=new URLSearchParams(location.search).get('message');
+ if(msg)status(msg.slice(0,200));
+ else if(expiredVerification)status('Verification link की अवधि समाप्त हो गई है। अपना registered email भरें और Resend Verification Email दबाएँ।');
+}
+db.auth.onAuthStateChange((event,session)=>{setTimeout(async()=>{
+ if(portalSigningOut)return;
+ if(event==='PASSWORD_RECOVERY'){passwordRecoveryActive=true;stopPortalClock();currentUser=null;showPasswordUpdate();return;}
+ if(event==='SIGNED_IN'&&passwordRecoveryActive){showPasswordUpdate();return;}
+ if(session?.user){await adoptSession(session);}
+ else if(event!=='INITIAL_SESSION'){stopPortalClock();currentUser=null;profile=null;attempts=[];certificates=[];showAuth('login');showLoginMessage();}
+},0);});
+(async()=>{
+ setExamLinks();const {data}=await db.auth.getSession();
+ if(passwordRecoveryActive)return;
+ if(new URLSearchParams(location.search).get('reset')==='1'){showAuth('reset');status('Checking your password recovery link… If the link is valid, the new password form will appear.');return;}
+ if(data?.session?.user)await adoptSession(data.session);
+ else if(!currentUser){showAuth('login');showLoginMessage();}
+})();
 })();
