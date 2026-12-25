@@ -47,7 +47,7 @@ async function printReceipt(payment){
  for(const [label,value] of rows){doc.setDrawColor(226,233,240);doc.line(25,y+7,185,y+7);doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(104,120,139);doc.text(label,28,y);doc.setFont('helvetica','bold');doc.setTextColor(28,45,66);doc.text(doc.splitTextToSize(String(value),90),182,y,{align:'right',maxWidth:90});y+=19;}
  doc.setFont('helvetica','bold');doc.setFontSize(10);doc.setTextColor(20,43,74);doc.text('Thank you for your payment.',105,244,{align:'center'});
  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(80,91,104);doc.text('This is a computer generated receipt and hence no signature is required.',105,258,{align:'center',maxWidth:160});
- doc.setFontSize(8);doc.text('Smart Tax Solution | smarttaxsolutionsgnr@gmail.com | WhatsApp: 9664029638',105,268,{align:'center'});
+ doc.setFontSize(8);doc.text('Smart Tax Solution | support@smarttaxsolution.site | WhatsApp: 9664029638',105,268,{align:'center'});
  doc.save('Payment_Receipt_'+receiptNo+'.pdf');
 }
 async function loadPayments(){
