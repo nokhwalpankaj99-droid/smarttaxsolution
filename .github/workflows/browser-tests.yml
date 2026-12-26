@@ -1,0 +1,53 @@
+name: Live browser smoke tests
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/browser-tests.yml'
+  schedule:
+    - cron: '30 3 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: live-browser-smoke
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Test public pages on desktop and mobile
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch();
+            const failures = [];
+            try {
+              for (const viewport of [{width:1280,height:800},{width:390,height:844}]) {
+                const page = await browser.newPage({viewport});
+                for (const path of ['/', '/student.html', '/verify-certificate.html']) {
+                  try {
+                    const response = await page.goto('https://smarttaxsolution.site'+path,{waitUntil:'domcontentloaded',timeout:30000});
+                    if (!response || !response.ok()) throw Error('HTTP '+response?.status());
+                    await page.locator('body').waitFor({state:'visible'});
+                    if (!(await page.locator('body').innerText()).trim()) throw Error('Empty page');
+                    if (path === '/') {
+                      const logo = page.locator('img[alt*="Smart Tax Solution"]').first();
+                      await logo.waitFor({state:'attached'});
+                      await logo.evaluate(img => img.decode());
+                    }
+                    console.log('PASS',viewport.width,path);
+                  } catch (e) { failures.push(viewport.width+' '+path+' '+e.message); }
+                }
+                await page.close();
+              }
+            } finally { await browser.close(); }
+            if (failures.length) throw Error(failures.join('\n'));
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
