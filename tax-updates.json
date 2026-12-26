@@ -1,5 +1,5 @@
 {
-  "checkedDate": "2026-12-25",
+  "checkedDate": "2026-12-26",
   "items": [
     {
       "category": "Income Tax",
@@ -56,6 +56,14 @@
       "summary": "Introduces Rule 281B and annual reporting in Form 173B for non-residents claiming the specified Schedule IV exemption.",
       "source": "Income Tax Department",
       "url": "https://www.incometax.gov.in/iec/foportal/latest-news"
+    },
+    {
+      "category": "Income Tax",
+      "date": "2026-11-27",
+      "title": "CBDT Notification 155/2026 — New Development Bank Form 180A",
+      "summary": "Rule 288A requires the New Development Bank to submit annual information electronically in Form 180A when claiming the specified Schedule VII exemption. This requirement is specific to the bank.",
+      "source": "Income Tax Department",
+      "url": "https://www.incometaxindia.gov.in/documents/d/guest/notification-no-155-2026-pdf#page=1"
     },
     {
       "category": "GST",
