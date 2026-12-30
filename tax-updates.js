@@ -7,7 +7,7 @@ function safeUrl(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.
 function node(tag,txt){const n=document.createElement(tag);n.textContent=txt;return n}
 function validDate(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))}
 function card(item){const n=document.createElement('article');n.className='sts-update-card';n.append(node('small',item.category+' · '+item.date),node('h3',item.title),node('p',item.summary));const a=node('a',item.source+' ↗');a.href=item.safe;a.target='_blank';a.rel='noopener noreferrer';n.append(a);return n}
-fetch('tax-updates.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
+fetch('tax-updates.json?v='+Math.floor(Date.now()/900000),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>{
 if(!Array.isArray(data.items)||!validDate(data.checkedDate))throw Error();
 const items=data.items.map(item=>({...item,safe:safeUrl(item.url)})).filter(item=>item.safe&&categories.includes(item.category)&&validDate(item.date)&&['title','summary','source'].every(k=>typeof item[k]==='string'&&item[k].trim())).sort((a,b)=>b.date.localeCompare(a.date));
 if(!items.length)throw Error();
