@@ -1,6 +1,22 @@
 {
-  "checkedDate": "2026-12-26",
+  "checkedDate": "2026-12-30",
   "items": [
+    {
+      "category": "Income Tax",
+      "date": "2026-12-29",
+      "title": "Form 167 — Crypto-asset reporting procedure",
+      "summary": "The Income Tax Department published procedures for reporting crypto-asset service providers, including registration, digital filing and corrections. It is a reporting-entity requirement, not a new filing requirement for every individual investor. Consult the notification for applicability and commencement.",
+      "source": "Income Tax Department — Notification 5/2026 (Systems)",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-No-5-of-2026-Procedure-for-registration.pdf"
+    },
+    {
+      "category": "Income Tax",
+      "date": "2026-12-29",
+      "title": "Form 166 — Reporting of reportable financial accounts",
+      "summary": "The department published registration and electronic reporting procedures for prescribed reporting financial institutions. Existing Form 61B registrations can continue under the prescribed transition. Check the official notification for scope and reporting periods.",
+      "source": "Income Tax Department — Notification 4/2026 (Systems)",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-No-4-of-2026-Procedure-for-registration.pdf"
+    },
     {
       "category": "Income Tax",
       "date": "2026-12-14",
@@ -105,5 +121,8 @@
       "source": "Income Tax Department news",
       "url": "https://www.incometax.gov.in/iec/foportal/latest-news?link=2&mobile-app=1&page=%2C1"
     }
-  ]
+  ],
+  "sourceChecks": {
+    "Income Tax": "2026-12-30"
+  }
 }
