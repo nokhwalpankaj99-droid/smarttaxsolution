@@ -18,6 +18,38 @@
       "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification-No-4-of-2026-Procedure-for-registration.pdf"
     },
     {
+      "category": "BUSY",
+      "date": "2026-12-28",
+      "title": "BUSY 21 Release 15.1 / Statutory Update 289",
+      "summary": "Vendor release: adds RCM self-invoicing in purchase and journal vouchers, e-way bill validity and transport-detail editing, and fixes GST report and reconciliation issues. Software functionality is not a separate legal notification.",
+      "source": "BUSY official statutory release notes",
+      "url": "https://download2.busy.in/Busy21/StatutoryUpdatesBusy21v15.1.pdf"
+    },
+    {
+      "category": "BUSY",
+      "date": "2026-12-28",
+      "title": "BUSY Magic Release 1.8",
+      "summary": "Vendor release: introduces RCM self-invoicing, revised SEZ supply classifications and Metro transport support, with improvements to GST reports and voucher imports.",
+      "source": "BUSY official release notes",
+      "url": "https://download2.busy.in/BusyMagic/ReleaseNotesBusyMagic_v1.8.pdf"
+    },
+    {
+      "category": "Labour",
+      "date": "2026-12-22",
+      "title": "Additional FAQs on Four Labour Codes and Central Rules",
+      "summary": "Ministry guidance addresses employer and worker questions on standing orders, wage payments, social security and other compliance matters. The FAQ explains existing provisions rather than creating new law.",
+      "source": "Ministry of Labour & Employment",
+      "url": "https://www.labour.gov.in/static/uploads/2026/12/c04cb2d8b2c5c0cf867ffa37f23f7f43.pdf"
+    },
+    {
+      "category": "TallyPrime",
+      "date": "2026-12-18",
+      "title": "TallyPrime 7.2.1 — RCM purchase e-invoicing",
+      "summary": "Vendor release adds e-invoice generation for specified reverse-charge purchases and service imports, with IRP exchange and voucher IRN updates. Government applicability must be verified separately.",
+      "source": "Tally Solutions release notes",
+      "url": "https://help.tallysolutions.com/release-notes-tallyprime-7-2-1/"
+    },
+    {
       "category": "Income Tax",
       "date": "2026-12-14",
       "title": "CBDT Notification 167/2026 — Forms 173C and 173D",
@@ -106,6 +138,14 @@
       "url": "https://www.incometax.gov.in/iec/foportal/latest-news"
     },
     {
+      "category": "E-Way Bill",
+      "date": "2026-11-04",
+      "title": "GSTN advisory — proposed longer e-way bill numbers",
+      "summary": "Portal advisory proposes 14-digit e-way bill numbers and 11-digit consolidated numbers from 1 January 2027. Taxpayers and software integrators are asked to prepare their systems; subsequent implementation status is not confirmed.",
+      "source": "GSTN official advisory",
+      "url": "https://docs.ewaybillgst.gov.in/Documents/ewb_no_14digits_advisory.pdf#page=1"
+    },
+    {
       "category": "Income Tax",
       "date": "2026-10-30",
       "title": "CBDT Notification 139/2026 — Income-tax Rules amendment",
@@ -123,6 +163,10 @@
     }
   ],
   "sourceChecks": {
-    "Income Tax": "2026-12-30"
+    "Income Tax": "2026-12-30",
+    "BUSY": "2026-12-30",
+    "Labour": "2026-12-30",
+    "TallyPrime": "2026-12-30",
+    "E-Way Bill": "2026-12-30"
   }
 }
