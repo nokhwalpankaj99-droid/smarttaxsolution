@@ -21,21 +21,241 @@ const content = {
 {title:'P&L, Balance Sheet और Bank Reconciliation',intro:'P&L अवधि का performance बताता है; Balance Sheet किसी तारीख की वित्तीय स्थिति। Bank reconciliation timing एवं posting differences पहचानता है।',points:['Gross profit = sales − cost of goods sold (सरल मॉडल)।','Operating expenses घटाकर operating result निकालें।','Bank statement को book bank ledger से मिलाएँ; unmatched items की वजह देखें।'],example:'Sales ₹45,000, cost of goods sold ₹29,000, operating expenses ₹10,000।\nGross profit ₹16,000।\nSimplified operating profit ₹6,000।',source:'https://www.icai.org/',question:'Current assets ₹48,000 और current liabilities ₹18,000। Working capital?',options:['₹30,000','₹66,000','₹18,000'],answer:0,why:'Working capital = current assets − current liabilities = ₹30,000।'},
 {title:'GST/TDS Accounting और Month-end Review',intro:'Tax records में tax liability, eligible credit, deduction और actual payments को अलग समझना चाहिए। Compliance और accounting total के बीच reconciliation जरूरी है।',points:['GST invoice में taxable value और tax अलग रिकॉर्ड करें जहाँ लागू हो।','Customer payment में वास्तविक receipt और verified TDS अलग दर्ज रखें।','Month-end में sales, purchase, bank, receivables, payables और tax records मिलाएँ।'],example:'Taxable sale ₹2,000 और सिर्फ उदाहरण हेतु GST ₹200।\nCustomer Dr ₹2,200\nTo Sales ₹2,000; To Output GST ₹200।\nयह illustrative rate है, वास्तविक rate classification से जाँचें।',source:'https://www.gst.gov.in/',question:'Illustrative taxable sale ₹900 और tax ₹90। कुल customer receivable?',options:['₹900','₹810','₹990'],answer:2,why:'Taxable value और GST जोड़कर gross receivable ₹990 बनता है।'}
 ]}};
+
+// Additional public lessons; append only to preserve saved chapter indexes.
+const extraLessons={
+  "gst": [
+    {
+      "title": "GST Payment, Challan और Ledgers",
+      "intro": "Cash ledger, credit ledger और liability register अलग-अलग हैं। भुगतान और देय कर के समायोजन का रिकॉर्ड रखें।",
+      "points": [
+        "सही अवधि और tax head चुनें।",
+        "Challan और भुगतान का प्रमाण सुरक्षित रखें।",
+        "Credit utilisation तथा cash payment के लागू नियम आधिकारिक पोर्टल से जाँचें।"
+      ],
+      "example": "उदाहरण: पात्र credit ₹600 और उदाहरण की tax liability ₹900 है। दोनों एक ही head में उपयोग योग्य हों तो cash requirement ₹300।",
+      "source": "https://www.gst.gov.in/",
+      "question": "उदाहरण में नकद आवश्यकता कितनी है?",
+      "options": [
+        "₹300",
+        "₹600",
+        "₹900"
+      ],
+      "answer": 0,
+      "why": "₹900 − ₹600 = ₹300; वास्तविक utilisation नियम जाँचें।"
+    },
+    {
+      "title": "GSTR-1 और Sales Reconciliation",
+      "intro": "Books की बिक्री को return डेटा से मिलाकर अंतर की वजह पहचानें।",
+      "points": [
+        "B2B/B2C और credit notes अलग रखें।",
+        "Invoice number, GSTIN, taxable value और tax head मिलाएँ।",
+        "भरी हुई अवधि के सुधार के लिए लागू तरीका और समयसीमा जाँचें।"
+      ],
+      "example": "Books में taxable sales ₹1,20,000 और return summary ₹1,15,000 है। ₹5,000 की missing या गलत classification वाली entry खोजें।",
+      "source": "https://www.gst.gov.in/",
+      "question": "मिलान का अंतर कितना है?",
+      "options": [
+        "₹1,15,000",
+        "₹5,000",
+        "₹2,35,000"
+      ],
+      "answer": 1,
+      "why": "₹1,20,000 − ₹1,15,000 = ₹5,000।"
+    },
+    {
+      "title": "E-Invoice, IRN और QR Code",
+      "intro": "E-invoicing में पात्र लेनदेन की सूचना IRP को भेजी जाती है। वर्तमान threshold, exemptions और reporting limits की जाँच करें।",
+      "points": [
+        "Invoice master data तैयार रखें।",
+        "IRN और signed QR को original invoice से मिलाएँ।",
+        "गलती या cancellation की प्रक्रिया और समयसीमा आधिकारिक स्रोत से देखें।"
+      ],
+      "example": "किसी invoice में GSTIN और amount गलत है। उसे सिर्फ PDF संपादित कर सही न मानें; portal record और वैध सुधार की प्रक्रिया भी जाँचें।",
+      "source": "https://www.gst.gov.in/",
+      "question": "IRN approval के बाद क्या मिलाना चाहिए?",
+      "options": [
+        "केवल PDF रंग",
+        "केवल ग्राहक का नाम",
+        "Invoice, IRN और QR"
+      ],
+      "answer": 2,
+      "why": "Portal record और invoice के identifiers का मिलान करें।"
+    },
+    {
+      "title": "E-Way Bill और माल का परिवहन",
+      "intro": "माल भेजने से पहले लागू e-way bill नियम, exemptions, validity और दस्तावेज जाँचें।",
+      "points": [
+        "Invoice या delivery challan की सही जानकारी लें।",
+        "Transporter और vehicle details की जरूरत पहचानें।",
+        "Validity और परिवर्तन की प्रक्रिया आधिकारिक पोर्टल से जाँचें।"
+      ],
+      "example": "उदाहरण: Dispatch team को माल भेजना है। पहले invoice, destination, वाहन विवरण और लागू e-way bill स्थिति मिलाएँ।",
+      "source": "https://ewaybillgst.gov.in/",
+      "question": "Dispatch से पहले क्या जाँचें?",
+      "options": [
+        "केवल वाहन का रंग",
+        "Invoice, परिवहन और लागू e-way bill",
+        "केवल प्राप्तकर्ता का नाम"
+      ],
+      "answer": 1,
+      "why": "माल और movement से जुड़ी सभी लागू आवश्यकताओं की जाँच करें।"
+    },
+    {
+      "title": "Annual Return और Year-end GST Review",
+      "intro": "वर्ष समाप्ति पर books, returns और ledgers का मिलान करें। Annual return तथा reconciliation statement की लागू पात्रता जाँचें।",
+      "points": [
+        "Financial year के सभी महीने शामिल करें।",
+        "Revisions, credit notes, ITC reversals और reclaims का रिकॉर्ड रखें।",
+        "अंतर स्पष्ट करें; शून्य दिखाने के लिए काल्पनिक entries न लगाएँ।"
+      ],
+      "example": "Books sales ₹10 लाख और reconciled returns ₹9.8 लाख। ₹20,000 का वास्तविक कारण पहचानकर supporting documents रखें।",
+      "source": "https://www.gst.gov.in/",
+      "question": "अंतर मिलने पर सही कदम?",
+      "options": [
+        "वास्तविक कारण और दस्तावेज खोजें",
+        "बिना आधार entry बनाएं",
+        "अंतर छिपाएँ"
+      ],
+      "answer": 0,
+      "why": "Reconciliation को प्रमाणित करें; adjustment वास्तविक आधार पर हो।"
+    }
+  ],
+  "income-tax": [
+    {
+      "title": "Advance Tax और Tax Payment Records",
+      "intro": "लागू वर्ष में tax payment की जरूरत, due dates और exemptions आधिकारिक नियमों से जाँचें।",
+      "points": [
+        "अनुमानित आय और tax credits का रिकॉर्ड रखें।",
+        "Challan विवरण, PAN और tax period जाँचें।",
+        "Return से पहले payments का मिलान करें।"
+      ],
+      "example": "उदाहरण: अनुमानित tax ₹40,000 और मान्य credits ₹25,000 है। शेष गणना ₹15,000 है; वास्तविक payment schedule नियमों से तय होगा।",
+      "source": "https://www.incometax.gov.in/",
+      "question": "उदाहरण का शेष कर?",
+      "options": [
+        "₹65,000",
+        "₹15,000",
+        "₹25,000"
+      ],
+      "answer": 1,
+      "why": "₹40,000 − ₹25,000 = ₹15,000।"
+    },
+    {
+      "title": "AIS, TIS और Form 26AS Reconciliation",
+      "intro": "अलग-अलग records में दिखाई दे रही income और credits का दस्तावेजों के साथ मिलान करें।",
+      "points": [
+        "सही अवधि चुनें।",
+        "Salary, interest, tax credit और duplicate entries जाँचें।",
+        "Mismatch पर लागू feedback या correction प्रक्रिया का उपयोग करें।"
+      ],
+      "example": "Bank statement में interest ₹4,000 और AIS में ₹5,000 है। ₹1,000 अंतर के कारण का प्रमाण से मिलान करें।",
+      "source": "https://www.incometax.gov.in/",
+      "question": "अंतर कितना है?",
+      "options": [
+        "₹9,000",
+        "₹1,000",
+        "₹4,000"
+      ],
+      "answer": 1,
+      "why": "₹5,000 − ₹4,000 = ₹1,000।"
+    },
+    {
+      "title": "ITR Documents और Compliance Checklist",
+      "intro": "ITR भरने से पहले आय, deductions, कर भुगतान और बैंक संबंधी विवरण व्यवस्थित करें।",
+      "points": [
+        "Salary, business तथा अन्य आय के रिकॉर्ड रखें।",
+        "Financial year तथा assessment/tax year की सही पहचान करें।",
+        "Submission और verification acknowledgement सुरक्षित रखें।"
+      ],
+      "example": "अलग बैंक में interest होने पर हर bank statement की summary तैयार करें और AIS से मिलाएँ।",
+      "source": "https://www.incometax.gov.in/",
+      "question": "Return filing के बाद क्या सुरक्षित रखें?",
+      "options": [
+        "सिर्फ स्क्रीन का रंग",
+        "Acknowledgement और verification रिकॉर्ड",
+        "किसी और का PAN"
+      ],
+      "answer": 1,
+      "why": "Acknowledgement और verification रिकॉर्ड रखें।"
+    }
+  ],
+  "complete-accounting": [
+    {
+      "title": "Excel में Account Reconciliation",
+      "intro": "Spreadsheet से books और statement का मिलान आसान होता है।",
+      "points": [
+        "Unique invoice number और date रखें।",
+        "SUMIFS, XLOOKUP या equivalent lookup का उपयोग करें।",
+        "Duplicate और mismatch अलग दिखाएँ; source records सुरक्षित रखें।"
+      ],
+      "example": "Books ₹12,500 और statement ₹12,000। Difference column में ₹500 दिखेगा।",
+      "source": "https://support.microsoft.com/office",
+      "question": "अंतर कितना है?",
+      "options": [
+        "₹500",
+        "₹24,500",
+        "₹12,000"
+      ],
+      "answer": 0,
+      "why": "₹12,500 − ₹12,000 = ₹500।"
+    },
+    {
+      "title": "TallyPrime और BUSY: Voucher Workflow",
+      "intro": "Accounting software में सही master, voucher और supporting document का उपयोग करें।",
+      "points": [
+        "Ledger master और GST classification की जाँच करें।",
+        "Sales, purchase, payment और receipt voucher का सही प्रकार चुनें।",
+        "Update से पहले backup रखें और official release notes पढ़ें।"
+      ],
+      "example": "ग्राहक से ₹2,000 मिले। Receipt voucher में सही customer ledger और bank/cash चुनें, reference सुरक्षित रखें।",
+      "source": "https://help.tallysolutions.com/",
+      "question": "ग्राहक से भुगतान मिलने पर कौन-सा voucher?",
+      "options": [
+        "Purchase",
+        "Receipt",
+        "Sales return"
+      ],
+      "answer": 1,
+      "why": "Receipt voucher भुगतान प्राप्ति दर्ज करता है।"
+    },
+    {
+      "title": "Payroll, EPF और ESIC Records",
+      "intro": "Employee pay records, statutory deductions और employer contribution का मिलान रखें।",
+      "points": [
+        "Wage register और attendance की जाँच करें।",
+        "लागू EPF/ESIC पात्रता और दरें आधिकारिक स्रोत से जाँचें।",
+        "Challan, returns और कर्मचारी record सुरक्षित रखें।"
+      ],
+      "example": "Gross wage ₹15,000 है। उदाहरण में कुल authorised deductions ₹1,200 होने पर net pay ₹13,800 है। यह कोई वैधानिक दर नहीं है।",
+      "source": "https://www.epfindia.gov.in/",
+      "question": "उदाहरण की net pay?",
+      "options": [
+        "₹16,200",
+        "₹13,800",
+        "₹1,200"
+      ],
+      "answer": 1,
+      "why": "₹15,000 − ₹1,200 = ₹13,800।"
+    }
+  ]
+};
+Object.entries(extraLessons).forEach(([key,lessons])=>content[key].lessons.push(...lessons));
 const $=id=>document.getElementById(id);
 let course='gst',chapter=0,progress={};
 try{const p=JSON.parse(localStorage.getItem('sts-learning-progress-v1')||'{}');if(p&&typeof p==='object'&&!Array.isArray(p))progress=p;}catch(e){}
-const done=(c)=>Array.isArray(progress[c])?progress[c].filter(n=>Number.isInteger(n)&&n>=0&&n<5):[];
+const done=(c)=>Array.isArray(progress[c])?progress[c].filter(n=>Number.isInteger(n)&&n>=0&&n<content[c].lessons.length):[];
 const params=new URLSearchParams(location.search);if(Object.hasOwn(content,params.get('course')))course=params.get('course');
 function render(){
 const track=content[course],l=track.lessons[chapter],completed=[...new Set(done(course))];
-document.querySelectorAll('[data-course]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.course===course)));
-$('track-title').textContent=track.name;$('progress-fill').style.width=(completed.length/5*100)+'%';$('progress-fill').parentElement.setAttribute('aria-valuenow',String(completed.length));$('progress-text').textContent=completed.length+' / 5 अध्याय पूरे';
+document.querySelectorAll('[data-course]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.course===course));const small=b.querySelector('small');if(small)small.textContent=content[b.dataset.course].lessons.length+' विषय';});
+$('track-title').textContent=track.name;$('progress-fill').style.width=(completed.length/track.lessons.length*100)+'%';$('progress-fill').parentElement.setAttribute('aria-valuemax',String(track.lessons.length));$('progress-fill').parentElement.setAttribute('aria-valuenow',String(completed.length));$('progress-text').textContent=completed.length+' / '+track.lessons.length+' अध्याय पूरे';
 $('chapter-list').replaceChildren();track.lessons.forEach((lesson,i)=>{const b=document.createElement('button');b.type='button';b.className='chapter';b.setAttribute('aria-current',i===chapter?'step':'false');b.textContent=(i+1)+'. '+lesson.title;if(completed.includes(i)){const s=document.createElement('span');s.className='done';s.textContent=' ✓';s.setAttribute('aria-label','पूरा');b.appendChild(s);}b.addEventListener('click',()=>{chapter=i;render();});$('chapter-list').appendChild(b);});
-$('lesson-tag').textContent=track.label+' • अध्याय '+(chapter+1)+' / 5';$('lesson-title').textContent=l.title;$('lesson-intro').textContent=l.intro;$('lesson-points').replaceChildren(...l.points.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));$('lesson-example').textContent=l.example;
+$('lesson-tag').textContent=track.label+' • अध्याय '+(chapter+1)+' / '+track.lessons.length;$('lesson-title').textContent=l.title;$('lesson-intro').textContent=l.intro;$('lesson-points').replaceChildren(...l.points.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));$('lesson-example').textContent=l.example;
 const a=document.createElement('a');a.textContent='आधिकारिक संदर्भ';a.href=l.source;a.target='_blank';a.rel='noopener noreferrer';$('lesson-source').replaceChildren(a);
-$('previous').disabled=chapter===0;$('next').disabled=chapter===4;$('complete').textContent=completed.includes(chapter)?'पूरा हो चुका है ✓':'अध्याय पूरा करें';$('complete').disabled=completed.includes(chapter);
+$('previous').disabled=chapter===0;$('next').disabled=chapter===track.lessons.length-1;$('complete').textContent=completed.includes(chapter)?'पूरा हो चुका है ✓':'अध्याय पूरा करें';$('complete').disabled=completed.includes(chapter);
 $('quiz-question').textContent=l.question;$('quiz-options').replaceChildren(...l.options.map((o,i)=>{const lab=document.createElement('label');const input=document.createElement('input');input.type='radio';input.name='answer';input.value=String(i);input.required=true;lab.append(input,document.createTextNode(o));return lab;}));$('feedback').textContent='';
 }
-document.querySelectorAll('[data-course]').forEach(b=>b.addEventListener('click',()=>{course=b.dataset.course;chapter=0;render();}));$('previous').addEventListener('click',()=>{if(chapter>0){chapter--;render();}});$('next').addEventListener('click',()=>{if(chapter<4){chapter++;render();}});$('complete').addEventListener('click',()=>{progress[course]=[...new Set([...done(course),chapter])];try{localStorage.setItem('sts-learning-progress-v1',JSON.stringify(progress));}catch(e){}render();});
+document.querySelectorAll('[data-course]').forEach(b=>b.addEventListener('click',()=>{course=b.dataset.course;chapter=0;render();}));$('previous').addEventListener('click',()=>{if(chapter>0){chapter--;render();}});$('next').addEventListener('click',()=>{if(chapter<content[course].lessons.length-1){chapter++;render();}});$('complete').addEventListener('click',()=>{progress[course]=[...new Set([...done(course),chapter])];try{localStorage.setItem('sts-learning-progress-v1',JSON.stringify(progress));}catch(e){}render();});
 $('practice').addEventListener('submit',e=>{e.preventDefault();const sel=new FormData(e.target).get('answer');if(sel===null)return;const l=content[course].lessons[chapter];$('feedback').textContent=(Number(sel)===l.answer?'सही उत्तर! ':'फिर सोचिए। ')+l.why;});
 render();
