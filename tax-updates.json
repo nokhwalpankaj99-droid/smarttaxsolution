@@ -1,6 +1,14 @@
 {
-  "checkedDate": "2026-12-31",
+  "checkedDate": "2027-01-01",
   "items": [
+    {
+      "category": "Income Tax",
+      "date": "2026-12-30",
+      "title": "CBDT Notification 169/2026 — Foreign Assets Disclosure Scheme deadline extended",
+      "summary": "Notification: amends Rule 2(4) of the Foreign Assets of Small Taxpayers Disclosure Scheme Rules, 2026, replacing 31 December 2026 with 31 January 2027 for eligible scheme participants. The amendment takes effect on Gazette publication.",
+      "source": "CBDT — G.S.R. 1123(E), Notification 169/2026",
+      "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-12/Notification%20No.%20169.pdf#page=2"
+    },
     {
       "category": "Income Tax",
       "date": "2026-12-29",
@@ -171,10 +179,10 @@
     }
   ],
   "sourceChecks": {
-    "Income Tax": "2026-12-31",
-    "BUSY": "2026-12-30",
+    "Income Tax": "2027-01-01",
+    "BUSY": "2027-01-01",
     "Labour": "2026-12-31",
-    "TallyPrime": "2026-12-31",
+    "TallyPrime": "2027-01-01",
     "E-Way Bill": "2026-12-30"
   }
 }
