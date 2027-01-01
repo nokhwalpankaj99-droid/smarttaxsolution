@@ -1,6 +1,14 @@
 {
-  "checkedDate": "2027-01-01",
+  "checkedDate": "2027-01-02",
   "items": [
+    {
+      "category": "Income Tax",
+      "date": "2027-01-01",
+      "title": "AY 2026-27 — Updated Return utilities for ITR-1 to ITR-7",
+      "summary": "Portal advisory: the Income Tax Department announced online, offline and Excel filing utilities for updated returns for AY 2026-27 across ITR-1 to ITR-7. This is a filing facility for taxpayers eligible to submit an updated return, not an extension of ordinary return deadlines.",
+      "source": "Income Tax Department e-Filing — Latest News, 1 January 2027",
+      "url": "https://www.incometax.gov.in/iec/foportal/downloads/income-tax-returns"
+    },
     {
       "category": "Income Tax",
       "date": "2026-12-30",
@@ -40,6 +48,14 @@
       "summary": "Vendor release: introduces RCM self-invoicing, revised SEZ supply classifications and Metro transport support, with improvements to GST reports and voucher imports.",
       "source": "BUSY official release notes",
       "url": "https://download2.busy.in/BusyMagic/ReleaseNotesBusyMagic_v1.8.pdf"
+    },
+    {
+      "category": "EPF",
+      "date": "2026-12-28",
+      "title": "S.O. 6992(E) — EPF employer administrative charges",
+      "summary": "Notification: under the Employees’ Provident Funds Scheme, 2026, employer administrative charges are fixed at 0.50% of specified wages from 29 June 2026, with monthly minimums of Rs 75 for non-functional establishments without contributing members and Rs 500 for other establishments. Published in the Gazette on 29 December 2026.",
+      "source": "Ministry of Labour and Employment — Official Gazette S.O. 6992(E)",
+      "url": "https://egazette.gov.in/WriteReadData/2026/279129.pdf#page=2"
     },
     {
       "category": "Labour",
@@ -187,10 +203,10 @@
     }
   ],
   "sourceChecks": {
-    "Income Tax": "2027-01-01",
-    "BUSY": "2027-01-01",
+    "Income Tax": "2027-01-02",
+    "BUSY": "2027-01-02",
     "Labour": "2026-12-31",
-    "TallyPrime": "2027-01-01",
+    "TallyPrime": "2027-01-02",
     "E-Way Bill": "2026-12-30"
   }
 }
