@@ -170,6 +170,14 @@
       "url": "https://www.incometax.gov.in/iec/foportal/"
     },
     {
+      "category": "E-Invoice",
+      "date": "2026-10-26",
+      "title": "Central Tax Notification 04/2026 — e-invoicing for RCM receipts and service imports",
+      "summary": "Notification: effective 1 January 2027, expands the transaction scope of Notification 13/2020-Central Tax for persons covered by that notification to include supplies received from unregistered persons where the recipient pays reverse charge, and imports of services.",
+      "source": "CBIC — Notification 04/2026-Central Tax",
+      "url": "https://tutorial.gst.gov.in/einvoice/files/Notification_No._04_2026.pdf"
+    },
+    {
       "category": "Income Tax",
       "date": "2026-10-12",
       "title": "CBDT Notification 133/2026",
