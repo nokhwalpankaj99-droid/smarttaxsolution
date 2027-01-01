@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://smarttaxsolution.site/</loc></url>
+  <url><loc>https://smarttaxsolution.site/</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://smarttaxsolution.site/about-us.html</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://smarttaxsolution.site/calculators.html</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://smarttaxsolution.site/client-resources.html</loc><lastmod>2026-12-17</lastmod></url>
@@ -80,8 +80,8 @@
   <url><loc>https://smarttaxsolution.site/exam-updates/upsc-nda-na-i-recommended-candidates-marks-2026.html</loc><lastmod>2026-11-20</lastmod></url>
   <url><loc>https://smarttaxsolution.site/exam-updates/wbsedcl-cbt-scorecard-final-answer-key-2026.html</loc><lastmod>2026-11-21</lastmod></url>
   <url><loc>https://smarttaxsolution.site/grievance.html</loc></url>
-  <url><loc>https://smarttaxsolution.site/gst-services.html</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://smarttaxsolution.site/income-tax-services.html</loc><lastmod>2026-12-17</lastmod></url>
+  <url><loc>https://smarttaxsolution.site/gst-services.html</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://smarttaxsolution.site/income-tax-services.html</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://smarttaxsolution.site/job-vacancies.html</loc><lastmod>2026-12-04</lastmod></url>
   <url><loc>https://smarttaxsolution.site/jobs/andaman-nicobar-forest-mazdoor-64-2026.html</loc><lastmod>2026-12-03</lastmod></url>
   <url><loc>https://smarttaxsolution.site/jobs/daily-afcat-01-2027.html</loc><lastmod>2026-11-23</lastmod></url>
@@ -223,5 +223,6 @@
   <url><loc>https://smarttaxsolution.site/tax-guides.html</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://smarttaxsolution.site/tax-updates.html</loc><lastmod>2026-12-17</lastmod></url>
   <url><loc>https://smarttaxsolution.site/terms.html</loc></url>
-  <url><loc>https://smarttaxsolution.site/learning.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://smarttaxsolution.site/learning.html</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://smarttaxsolution.site/accounting-courses.html</loc><lastmod>2027-01-01</lastmod></url>
 </urlset>
